@@ -1,0 +1,53 @@
+namespace seinc.physics
+
+/// Linear momentum: p = m * v.
+/// SI inputs: mass in kilograms, velocity in metres per second.
+/// Output: kilogram metres per second.
+pub fn momentum(mass_kg: f64, velocity_m_s: f64) -> f64 {
+    mass_kg * velocity_m_s
+}
+
+/// Kinetic energy: E_k = 1/2 * m * v^2.
+/// SI inputs: kilograms and metres per second.
+/// Output: joules.
+pub fn kinetic_energy(mass_kg: f64, velocity_m_s: f64) -> f64 {
+    0.5 * mass_kg * velocity_m_s * velocity_m_s
+}
+
+/// Newton's second law: F = m * a.
+/// SI inputs: kilograms and metres per second squared.
+/// Output: newtons.
+pub fn force(mass_kg: f64, acceleration_m_s2: f64) -> f64 {
+    mass_kg * acceleration_m_s2
+}
+
+/// Work for a constant force parallel to displacement: W = F * d.
+/// SI inputs: newtons and metres.
+/// Output: joules.
+pub fn work(force_n: f64, displacement_m: f64) -> f64 {
+    force_n * displacement_m
+}
+
+/// Average power: P = W / t.
+/// The caller must provide a non-zero duration.
+pub fn power(work_j: f64, time_s: f64) -> f64 {
+    work_j / time_s
+}
+
+/// Average speed: v = d / t.
+/// The caller must provide a non-zero duration.
+pub fn speed(distance_m: f64, time_s: f64) -> f64 {
+    distance_m / time_s
+}
+
+/// Average acceleration: a = (v_final - v_initial) / t.
+/// The caller must provide a non-zero duration.
+pub fn acceleration(initial_velocity_m_s: f64, final_velocity_m_s: f64, time_s: f64) -> f64 {
+    (final_velocity_m_s - initial_velocity_m_s) / time_s
+}
+
+/// Density: rho = m / V.
+/// The caller must provide a non-zero volume.
+pub fn density(mass_kg: f64, volume_m3: f64) -> f64 {
+    mass_kg / volume_m3
+}
