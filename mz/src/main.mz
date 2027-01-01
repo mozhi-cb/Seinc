@@ -1,0 +1,19 @@
+# mz — public functions are importable by consumers.
+#
+# Install: mz i github:<owner>/mz
+# Use:
+#   import mz
+#   echo(mz.hello())
+
+pub fn hello() {
+    return "hello from mz"
+}
+
+pub fn add(a, b) {
+    return a + b
+}
+
+fn internal_helper() {
+    # private: not exported (importing it is PKG011)
+    return "private"
+}

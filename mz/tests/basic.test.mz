@@ -1,0 +1,5 @@
+# Run with: mz test
+import mz
+
+assert_eq(mz.hello(), "hello from mz", "hello() works")
+assert_eq(mz.add(2, 3), 5, "add() works")
