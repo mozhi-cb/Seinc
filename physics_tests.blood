@@ -1,0 +1,33 @@
+namespace seinc.physics
+
+test "momentum is mass times velocity" {
+    assert momentum(4.0, 6.0) == 24.0
+}
+
+test "kinetic energy uses one half mass velocity squared" {
+    assert kinetic_energy(2.0, 3.0) == 9.0
+}
+
+test "force is mass times acceleration" {
+    assert force(5.0, 2.0) == 10.0
+}
+
+test "work is force times displacement" {
+    assert work(8.0, 3.0) == 24.0
+}
+
+test "power is work divided by time" {
+    assert power(100.0, 5.0) == 20.0
+}
+
+test "speed is distance divided by time" {
+    assert speed(100.0, 20.0) == 5.0
+}
+
+test "acceleration is change in velocity divided by time" {
+    assert acceleration(2.0, 10.0, 4.0) == 2.0
+}
+
+test "density is mass divided by volume" {
+    assert density(12.0, 3.0) == 4.0
+}
