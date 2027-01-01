@@ -1,0 +1,7 @@
+/// Seinc: small, dependency-free scientific and physics formulas.
+/// Pure Blood package; no FFI or runtime capabilities.
+Package {
+    name: "seinc"
+    src: "."
+    caps: []
+}
