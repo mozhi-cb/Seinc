@@ -54,7 +54,9 @@ set -e
 #   2 = staged     (release created; registry has no publish endpoint
 #                   yet — the documented integration path)
 #   other non-zero = pipeline failure
-if [ "$rc" = "0" ]; then
+if [ "$rc" = "0" ] && [ -n "$DRY_RUN" ]; then
+    echo "release.sh: dry-run OK (bundle staged; no release created)"
+elif [ "$rc" = "0" ]; then
     echo "release.sh: published"
 elif [ "$rc" = "2" ]; then
     echo "release.sh: staged (registry did not accept metadata — see build/publish/publish-report.json)"
