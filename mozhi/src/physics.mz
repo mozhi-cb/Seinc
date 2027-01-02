@@ -1,0 +1,178 @@
+# seinc.physics — Mozhi port of the canonical Blood sources
+# (src/physics/*.blood). Every function here implements the same
+# formula as its Blood twin; the Mozhi layer additionally rejects
+# zero divisors with a runtime error instead of relying on the
+# caller-side contract documented in the Blood sources.
+#
+# SI units everywhere: metres, kilograms, seconds, newtons, joules.
+
+# --- mechanics ------------------------------------------------------
+
+# Impulse of a constant force over a time interval: J = F * dt.
+fn impulse(force_n, time_s) {
+    return force_n * time_s
+}
+
+# Pressure of a force spread over an area: P = F / A.
+fn pressure(force_n, area_m2) {
+    assert(area_m2 != 0, "pressure requires a non-zero area")
+    # * 1.0 forces float division (Mozhi / truncates on int operands;
+    # the Blood sources type these inputs as f64)
+    return force_n * 1.0 / area_m2
+}
+
+# Density: rho = m / V.
+fn density(mass_kg, volume_m3) {
+    assert(volume_m3 != 0, "density requires a non-zero volume")
+    return mass_kg * 1.0 / volume_m3
+}
+
+# --- motion ---------------------------------------------------------
+
+# Average speed: v = d / t.
+fn speed(distance_m, time_s) {
+    assert(time_s != 0, "speed requires a non-zero duration")
+    return distance_m * 1.0 / time_s
+}
+
+# Average acceleration: a = (v_final - v_initial) / t.
+fn acceleration(initial_velocity_m_s, final_velocity_m_s, time_s) {
+    assert(time_s != 0, "acceleration requires a non-zero duration")
+    return (final_velocity_m_s - initial_velocity_m_s) * 1.0 / time_s
+}
+
+# Displacement under constant acceleration: s = v0*t + 1/2*a*t^2.
+fn displacement(initial_velocity_m_s, acceleration_m_s2, time_s) {
+    return initial_velocity_m_s * time_s + 0.5 * acceleration_m_s2 * time_s * time_s
+}
+
+# Final velocity under constant acceleration: v = v0 + a*t.
+fn final_velocity(initial_velocity_m_s, acceleration_m_s2, time_s) {
+    return initial_velocity_m_s + acceleration_m_s2 * time_s
+}
+
+# --- momentum -------------------------------------------------------
+
+# Linear momentum: p = m * v.
+fn momentum(mass_kg, velocity_m_s) {
+    return mass_kg * velocity_m_s
+}
+
+# Total one-dimensional momentum of two bodies: p = m1*v1 + m2*v2.
+fn total_momentum_1d(mass1_kg, velocity1_m_s, mass2_kg, velocity2_m_s) {
+    return mass1_kg * velocity1_m_s + mass2_kg * velocity2_m_s
+}
+
+# --- force ----------------------------------------------------------
+
+# Newton's second law: F = m * a.
+fn force(mass_kg, acceleration_m_s2) {
+    return mass_kg * acceleration_m_s2
+}
+
+# Hooke's law restoring-force magnitude: F = k * x.
+fn hooke_force(spring_constant_n_per_m, displacement_m) {
+    return spring_constant_n_per_m * displacement_m
+}
+
+# --- energy ---------------------------------------------------------
+
+# Kinetic energy: E_k = 1/2 * m * v^2.
+fn kinetic_energy(mass_kg, velocity_m_s) {
+    return 0.5 * mass_kg * velocity_m_s * velocity_m_s
+}
+
+# Gravitational potential energy near a surface: E_p = m * g * h.
+fn potential_energy(mass_kg, gravity_m_s2, height_m) {
+    return mass_kg * gravity_m_s2 * height_m
+}
+
+# Work for a constant force parallel to displacement: W = F * d.
+fn work(force_n, displacement_m) {
+    return force_n * displacement_m
+}
+
+# Average power: P = W / t.
+fn power(work_j, time_s) {
+    assert(time_s != 0, "power requires a non-zero duration")
+    return work_j * 1.0 / time_s
+}
+
+# Total mechanical energy: E = E_k + E_p.
+fn mechanical_energy(kinetic_energy_j, potential_energy_j) {
+    return kinetic_energy_j + potential_energy_j
+}
+
+# --- collision ------------------------------------------------------
+
+# Perfectly inelastic collision final velocity:
+# v' = (m1*u1 + m2*u2) / (m1 + m2).
+fn inelastic_final_velocity(mass1_kg, velocity1_m_s, mass2_kg, velocity2_m_s) {
+    assert(mass1_kg + mass2_kg != 0, "inelastic collision requires a non-zero combined mass")
+    return (mass1_kg * velocity1_m_s + mass2_kg * velocity2_m_s) * 1.0 / (mass1_kg + mass2_kg)
+}
+
+# Relative separation speed after a collision with restitution e:
+# v_sep = e * (u1 - u2).
+fn restitution_separation_speed(restitution, velocity1_m_s, velocity2_m_s) {
+    return restitution * (velocity1_m_s - velocity2_m_s)
+}
+
+# Elastic collision, body 1 final velocity (1-D, head-on):
+# v1' = ((m1 - m2)*u1 + 2*m2*u2) / (m1 + m2).
+fn elastic_final_velocity_1(mass1_kg, mass2_kg, velocity1_m_s, velocity2_m_s) {
+    assert(mass1_kg + mass2_kg != 0, "elastic collision requires a non-zero combined mass")
+    return ((mass1_kg - mass2_kg) * velocity1_m_s + 2.0 * mass2_kg * velocity2_m_s) * 1.0 / (mass1_kg + mass2_kg)
+}
+
+# Elastic collision, body 2 final velocity (1-D, head-on):
+# v2' = ((m2 - m1)*u2 + 2*m1*u1) / (m1 + m2).
+fn elastic_final_velocity_2(mass1_kg, mass2_kg, velocity1_m_s, velocity2_m_s) {
+    assert(mass1_kg + mass2_kg != 0, "elastic collision requires a non-zero combined mass")
+    return ((mass2_kg - mass1_kg) * velocity2_m_s + 2.0 * mass1_kg * velocity1_m_s) * 1.0 / (mass1_kg + mass2_kg)
+}
+
+# --- gravity --------------------------------------------------------
+
+# Newton's law of universal gravitation: F = G * m1 * m2 / r^2.
+# G = 6.674e-11 (CODATA 2018) written as a plain decimal literal — the
+# Mozhi lexer does not support exponent notation (6.674e-11 lexes as
+# 6.674 followed by an identifier).
+fn gravitational_force(mass1_kg, mass2_kg, distance_m) {
+    assert(distance_m != 0, "gravitational force requires a non-zero distance")
+    return 0.00000000006674 * mass1_kg * mass2_kg / (distance_m * distance_m)
+}
+
+# Weight near a planet surface: W = m * g.
+fn weight(mass_kg, gravity_m_s2) {
+    return mass_kg * gravity_m_s2
+}
+
+# --- friction -------------------------------------------------------
+
+# Kinetic friction magnitude: F_f = mu * N.
+fn friction_force(friction_coefficient, normal_force_n) {
+    return friction_coefficient * normal_force_n
+}
+
+# --- rotation -------------------------------------------------------
+
+# Torque of a force applied perpendicular to a lever arm: tau = F * r.
+fn torque(force_n, lever_arm_m) {
+    return force_n * lever_arm_m
+}
+
+# Moment of inertia of a point mass about an axis: I = m * r^2.
+fn moment_of_inertia_point(mass_kg, radius_m) {
+    return mass_kg * radius_m * radius_m
+}
+
+# Angular momentum: L = I * omega.
+fn angular_momentum(moment_of_inertia, angular_velocity_rad_s) {
+    return moment_of_inertia * angular_velocity_rad_s
+}
+
+# Rotational kinetic energy: E_rot = 1/2 * I * omega^2.
+fn rotational_kinetic_energy(moment_of_inertia, angular_velocity_rad_s) {
+    return 0.5 * moment_of_inertia * angular_velocity_rad_s * angular_velocity_rad_s
+}

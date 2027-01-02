@@ -1,0 +1,41 @@
+namespace seinc.bindings.exports
+
+/// Native export surface (MZX ABI v1) — the functions wrapped into the
+/// MZX container by `mz pkg build --format mzx`.
+///
+/// Each export delegates to the canonical implementation in the
+/// seinc.physics namespace. The compiled adapter
+/// (build/adapter/adapter.c) must expose exactly this table with the
+/// same arities; the manifest [mzx.exports] section must list the same
+/// names. `mz pkg verify --full` check V07 enforces the agreement.
+pub fn momentum(mass_kg: f64, velocity_m_s: f64) -> f64 {
+    seinc.physics.momentum(mass_kg, velocity_m_s)
+}
+
+pub fn kinetic_energy(mass_kg: f64, velocity_m_s: f64) -> f64 {
+    seinc.physics.kinetic_energy(mass_kg, velocity_m_s)
+}
+
+pub fn force(mass_kg: f64, acceleration_m_s2: f64) -> f64 {
+    seinc.physics.force(mass_kg, acceleration_m_s2)
+}
+
+pub fn work(force_n: f64, displacement_m: f64) -> f64 {
+    seinc.physics.work(force_n, displacement_m)
+}
+
+pub fn power(work_j: f64, time_s: f64) -> f64 {
+    seinc.physics.power(work_j, time_s)
+}
+
+pub fn speed(distance_m: f64, time_s: f64) -> f64 {
+    seinc.physics.speed(distance_m, time_s)
+}
+
+pub fn acceleration(initial_velocity_m_s: f64, final_velocity_m_s: f64, time_s: f64) -> f64 {
+    seinc.physics.acceleration(initial_velocity_m_s, final_velocity_m_s, time_s)
+}
+
+pub fn density(mass_kg: f64, volume_m3: f64) -> f64 {
+    seinc.physics.density(mass_kg, volume_m3)
+}

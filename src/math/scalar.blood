@@ -1,0 +1,15 @@
+namespace seinc.math
+
+/// Linear interpolation: lerp(a, b, t) = a + (b - a) * t.
+/// t may lie outside [0, 1] to extrapolate.
+pub fn lerp(start: f64, end: f64, t: f64) -> f64 {
+    start + (end - start) * t
+}
+
+/// Squared distance between two scalars: (a - b)^2.
+/// Comparison against a squared tolerance avoids needing a square root:
+/// values a and b are within tolerance exactly when
+/// squared_distance(a, b) <= tolerance * tolerance.
+pub fn squared_distance(a: f64, b: f64) -> f64 {
+    (a - b) * (a - b)
+}

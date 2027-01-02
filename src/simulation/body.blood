@@ -1,0 +1,15 @@
+namespace seinc.simulation
+
+/// Total mass of two rigid bodies: m = m1 + m2.
+pub fn total_mass(mass1_kg: f64, mass2_kg: f64) -> f64 {
+    mass1_kg + mass2_kg
+}
+
+/// One-dimensional centre of mass of two bodies:
+/// x_com = (m1 * x1 + m2 * x2) / (m1 + m2).
+/// SI inputs: masses in kilograms, positions on the axis in metres.
+/// Output: metres.
+/// The caller must provide a non-zero combined mass.
+pub fn center_of_mass_2(mass1_kg: f64, position1_m: f64, mass2_kg: f64, position2_m: f64) -> f64 {
+    (mass1_kg * position1_m + mass2_kg * position2_m) / (mass1_kg + mass2_kg)
+}

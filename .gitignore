@@ -1,0 +1,23 @@
+# Build outputs
+build/*.so
+build/*.mzx
+build/*.sha256
+build/summary.toml
+build/verify-report.*
+build/publish/
+dist/*.mzx
+dist/*.sha256
+
+# Mozhi tooling
+.pkg/
+pkg.json
+mozhi.lock
+
+# Native build intermediates
+*.o
+*.a
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+build/checksums-sha256.txt

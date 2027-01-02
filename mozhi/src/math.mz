@@ -1,0 +1,131 @@
+# seinc.math — Mozhi port of the canonical Blood sources
+# (src/math/*.blood): scalar helpers, 2-D vector components, small
+# dense-matrix helpers and SI constants.
+#
+# The Mozhi layer adds sqrt/abs-based conveniences that pre-alpha
+# Blood cannot express yet (true magnitude, tolerance comparison,
+# clamping); the Blood-side counterparts are documented in
+# src/math/scalar.blood and src/math/vector.blood.
+
+import math
+
+# --- scalar ---------------------------------------------------------
+
+# Clamp x into [low, high] (inclusive).
+fn clamp(value, low, high) {
+    assert(low <= high, "clamp requires low <= high")
+    if value < low { return low }
+    if value > high { return high }
+    return value
+}
+
+# Linear interpolation: lerp(a, b, t) = a + (b - a) * t.
+# t may lie outside [0, 1] to extrapolate.
+fn lerp(start, end, t) {
+    return start + (end - start) * t
+}
+
+# Tolerance comparison using the true absolute difference:
+# |a - b| <= tolerance.
+fn approx_eq(a, b, tolerance) {
+    assert(tolerance >= 0, "approx_eq requires a non-negative tolerance")
+    return math.abs(a - b) <= tolerance
+}
+
+# Squared distance between two scalars: (a - b)^2.
+fn squared_distance(a, b) {
+    return (a - b) * (a - b)
+}
+
+# --- 2-D vectors (passed as component scalars) ----------------------
+
+# Dot product of two 2-D vectors: x1*x2 + y1*y2.
+fn dot2(x1, y1, x2, y2) {
+    return x1 * x2 + y1 * y2
+}
+
+# 2-D "cross product" (z component of the 3-D cross product):
+# x1*y2 - y1*x2.
+fn cross2(x1, y1, x2, y2) {
+    return x1 * y2 - y1 * x2
+}
+
+# True magnitude of a 2-D vector: sqrt(x^2 + y^2).
+fn magnitude2(x, y) {
+    return math.sqrt(x * x + y * y)
+}
+
+# Squared magnitude of a 2-D vector: x^2 + y^2.
+fn magnitude_squared2(x, y) {
+    return x * x + y * y
+}
+
+# True distance between two 2-D points.
+fn distance2(x1, y1, x2, y2) {
+    return math.sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2))
+}
+
+# Squared distance between two 2-D points.
+fn distance_squared2(x1, y1, x2, y2) {
+    return (x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2)
+}
+
+# --- small dense matrices (row-major scalars) ------------------------
+
+# 2-x-2 determinant (a b / c d): a*d - b*c.
+fn det2(a, b, c, d) {
+    return a * d - b * c
+}
+
+# 2-x-2 trace: a + d.
+fn trace2(a, d) {
+    return a + d
+}
+
+# 3-x-3 determinant (rule of Sarrus):
+# aei + bfg + cdh - ceg - bdi - afh.
+fn det3(a, b, c, d, e, f, g, h, i) {
+    return a * e * i + b * f * g + c * d * h - c * e * g - b * d * i - a * f * h
+}
+
+# 3-x-3 trace: a + e + i.
+fn trace3(a, e, i) {
+    return a + e + i
+}
+
+# --- SI constants (same values as src/math/constants.blood) ---------
+
+# Speed of light in vacuum, c (SI defining constant, exact): m/s.
+fn speed_of_light() {
+    return 299792458.0
+}
+
+# Standard acceleration of gravity, g0 (exact): 9.80665 m/s^2.
+fn gravitational_acceleration() {
+    return 9.80665
+}
+
+# Newtonian constant of gravitation, G (CODATA 2018): m^3 kg^-1 s^-2.
+# 6.674e-11 written as a plain decimal literal (no exponent support).
+fn gravitational_constant() {
+    return 0.00000000006674
+}
+
+# Planck constant, h (SI defining constant, exact): joule seconds.
+# 6.62607015e-34 written as a plain decimal literal (no exponent
+# support in the Mozhi lexer).
+fn planck_constant() {
+    return 0.000000000000000000000000000000000662607015
+}
+
+# Avogadro constant, N_A (SI defining constant, exact): per mole.
+# 6.02214076e23 written as a plain decimal literal (no exponent
+# support in the Mozhi lexer).
+fn avogadro_constant() {
+    return 602214076000000000000000.0
+}
+
+# Molar gas constant, R (CODATA 2018 exact via SI): J mol^-1 K^-1.
+fn gas_constant() {
+    return 8.314462618
+}

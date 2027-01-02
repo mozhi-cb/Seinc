@@ -1,0 +1,35 @@
+namespace seinc.bindings.adapter.abi
+
+/// Blood-side specification of the MZX library module ABI (version 1).
+///
+/// This file is the Blood-language view of the contract defined by
+/// interpreter/include/mzx_abi.h in the Mozhi repository. It exists so
+/// the Blood compiler (when it ships a native backend) can emit a
+/// shared library that the Mozhi runtime loads directly, without any
+/// hand-written C glue.
+///
+/// Required exported symbols (C linkage, emitted by the compiler):
+///   mz_module_init() -> descriptor with:
+///     name    = "Seinc"   (must equal the [package] name and therefore
+///                          the MZX container metadata name)
+///     version = "0.1.0"   (must equal the manifest [package] version)
+///     abi     = 1         (MZX_ABI_VERSION; newer values are rejected
+///                          by the runtime with PKG013)
+///     exports = the 8-entry table from src/bindings/exports.blood,
+///               in the same order as the manifest [mzx.exports]
+///   mz_value_free(v) — frees a value tree the module allocated.
+///
+/// Optional: mz_module_shutdown(), called once at process exit.
+///
+/// The compiler must emit position-independent code suitable for a
+/// shared library (-fPIC equivalent) for the target triple recorded in
+/// the MZX container platform stamp (MOZHI_MZX_PLATFORM during
+/// cross-packaging). The container payload is validated as ELF/Mach-O
+/// by the packaging step and re-checked at import time.
+///
+/// Until the Blood toolchain provides a native backend, adapter.c
+/// implements this exact contract in C; its export table is the
+/// reference any Blood-generated library must match.
+pub fn abi_version() -> f64 {
+    1.0
+}

@@ -1,0 +1,164 @@
+# Seinc — Mozhi unit tests (run: mz test  from the package root).
+#
+# Every expected value is either exactly representable by the same
+# expression tree the implementation uses (same-tree equality is
+# exact in IEEE-754) or checked with seinc's own approx_eq. Formulas
+# mirror src/physics/*.blood (see tests/physics_tests.blood for the
+# canonical Blood tests, recovered from the original Seinc history).
+
+import math
+import Seinc from "../mozhi/exports.mz"
+
+# --- preserved core formulas (recovered Blood implementation) -------
+
+assert_eq(Seinc.momentum(4, 6), 24)
+assert_eq(Seinc.kinetic_energy(2, 3), 9.0)
+assert_eq(Seinc.force(5, 2), 10)
+assert_eq(Seinc.work(8, 3), 24)
+assert_eq(Seinc.power(100, 5), 20)
+assert_eq(Seinc.speed(100, 20), 5)
+assert_eq(Seinc.acceleration(2, 10, 4), 2)
+assert_eq(Seinc.density(12, 3), 4)
+
+# --- mechanics -------------------------------------------------------
+
+assert_eq(Seinc.impulse(10, 3), 30)
+assert_eq(Seinc.pressure(500, 2), 250)
+assert_eq(Seinc.hooke_force(200, 0.05), 200 * 0.05)
+
+# --- motion ----------------------------------------------------------
+
+assert_eq(Seinc.displacement(5, 2, 3), 24)
+assert_eq(Seinc.final_velocity(5, 2, 3), 11)
+
+# --- momentum --------------------------------------------------------
+
+assert_eq(Seinc.total_momentum_1d(3, 4, 5, -2), 2)
+
+# --- energy ----------------------------------------------------------
+
+assert_eq(Seinc.potential_energy(2, 9.80665, 5), 2 * 9.80665 * 5)
+assert_eq(Seinc.mechanical_energy(9, Seinc.potential_energy(2, 9.80665, 5)), 9 + 2 * 9.80665 * 5)
+
+# --- collision -------------------------------------------------------
+
+assert_eq(Seinc.inelastic_final_velocity(4, 5, 6, -1), 1.4)
+assert_eq(Seinc.restitution_separation_speed(0.5, 6, 2), 2.0)
+assert_eq(Seinc.elastic_final_velocity_1(4, 6, 5, 1), 0.2)
+assert_eq(Seinc.elastic_final_velocity_2(4, 6, 5, 1), 4.2)
+
+# equal masses swap velocities in a 1-D elastic collision
+assert_eq(Seinc.elastic_final_velocity_1(5, 5, 3, -2), -2)
+assert_eq(Seinc.elastic_final_velocity_2(5, 5, 3, -2), 3)
+
+# --- gravity ---------------------------------------------------------
+
+assert_eq(Seinc.weight(10, 9.80665), 10 * 9.80665)
+# Earth surface pull on 1 kg: G * M_earth / r^2 ~ 9.8195 N
+# (5.972e24 kg and 6.371e6 m written as plain decimal literals — the
+# Mozhi lexer has no exponent notation)
+assert_eq(Seinc.approx_eq(Seinc.gravitational_force(5972000000000000000000000.0, 1.0, 6371000.0), 9.82, 0.001), true)
+# same-tree exactness for the G-scale relation
+assert_eq(Seinc.gravitational_force(1000000000000.0, 1000000000000.0, 1.0), 0.00000000006674 * 1000000000000.0 * 1000000000000.0 / (1.0 * 1.0))
+
+# --- friction --------------------------------------------------------
+
+assert_eq(Seinc.friction_force(0.3, 98.1), 0.3 * 98.1)
+
+# --- rotation --------------------------------------------------------
+
+assert_eq(Seinc.torque(10, 0.5), 5)
+assert_eq(Seinc.moment_of_inertia_point(2, 0.5), 0.5)
+assert_eq(Seinc.angular_momentum(0.5, 12), 6)
+assert_eq(Seinc.rotational_kinetic_energy(0.5, 12), 36.0)
+
+# --- math: scalar ----------------------------------------------------
+
+assert_eq(Seinc.clamp(15, 0, 10), 10)
+assert_eq(Seinc.clamp(-3, 0, 10), 0)
+assert_eq(Seinc.clamp(5, 0, 10), 5)
+assert_eq(Seinc.lerp(10, 20, 0.5), 15)
+assert_eq(Seinc.lerp(10, 20, 0), 10)
+assert_eq(Seinc.lerp(10, 20, 2), 30)
+assert_eq(Seinc.approx_eq(9.819532032815959, 9.82, 0.001), true)
+assert_eq(Seinc.approx_eq(9.8, 9.82, 0.001), false)
+assert_eq(Seinc.squared_distance(3, 1), 4)
+
+# --- math: 2-D vector components -------------------------------------
+
+assert_eq(Seinc.dot2(3, 4, 5, 6), 39)
+assert_eq(Seinc.cross2(3, 4, 5, 6), -2)
+assert_eq(Seinc.magnitude2(3, 4), 5.0)
+assert_eq(Seinc.magnitude_squared2(3, 4), 25)
+assert_eq(Seinc.distance2(0, 0, 3, 4), 5.0)
+assert_eq(Seinc.distance_squared2(0, 0, 3, 4), 25)
+
+# --- math: matrices --------------------------------------------------
+
+assert_eq(Seinc.det2(1, 2, 3, 4), -2)
+assert_eq(Seinc.trace2(2, 7), 9)
+assert_eq(Seinc.det3(1, 2, 3, 4, 5, 6, 7, 8, 10), -3)
+assert_eq(Seinc.trace3(1, 5, 10), 16)
+# singular matrix has zero determinant
+assert_eq(Seinc.det3(1, 2, 3, 2, 4, 6, 3, 6, 9), 0)
+
+# --- math: SI constants ----------------------------------------------
+
+assert_eq(Seinc.speed_of_light(), 299792458.0)
+assert_eq(Seinc.gravitational_acceleration(), 9.80665)
+assert_eq(Seinc.gravitational_constant(), 0.00000000006674)
+assert_eq(Seinc.planck_constant(), 0.000000000000000000000000000000000662607015)
+assert_eq(Seinc.avogadro_constant(), 602214076000000000000000.0)
+assert_eq(Seinc.gas_constant(), 8.314462618)
+
+# --- simulation ------------------------------------------------------
+
+assert_eq(Seinc.euler_position(0, 3, 2), 6)
+assert_eq(Seinc.euler_velocity(3, 2, 2), 7)
+assert_eq(Seinc.semi_implicit_position(0, 5, 1), 5)
+let sv = Seinc.semi_implicit_euler(0, 3, 2, 1)
+assert_eq(sv[0], 5)
+assert_eq(sv[1], 5)
+assert_eq(Seinc.particle_acceleration(10, 2), 5)
+assert_eq(Seinc.particle_momentum(4, 6), 24)
+assert_eq(Seinc.particle_kinetic_energy(2, 3), 9.0)
+assert_eq(Seinc.total_mass(4, 6), 10)
+assert_eq(Seinc.center_of_mass_2(2, 0, 3, 6), 3.6)
+assert_eq(Seinc.center_of_mass([2, 3], [0, 6]), 3.6)
+assert_eq(Seinc.total_kinetic_energy_2(2, 3, 1, -4), 17)
+assert_eq(Seinc.total_momentum_2(3, 4, 5, -2), 2)
+assert_eq(Seinc.total_kinetic_energy([2, 1], [3, -4]), 17)
+assert_eq(Seinc.total_momentum([3, 5], [4, -2]), 2)
+assert_eq(Seinc.mean_speed([100, 50], [20, 10]), 5)
+
+# --- types: 2-D vector values ----------------------------------------
+
+assert_eq(Seinc.vec2(3, 4)[0], 3)
+assert_eq(Seinc.vec2(3, 4)[1], 4)
+assert_eq(Seinc.vec2_add([1, 2], [3, 4])[0], 4)
+assert_eq(Seinc.vec2_add([1, 2], [3, 4])[1], 6)
+assert_eq(Seinc.vec2_sub([1, 2], [3, 4])[0], -2)
+assert_eq(Seinc.vec2_sub([1, 2], [3, 4])[1], -2)
+assert_eq(Seinc.vec2_scale([3, 4], 2)[0], 6)
+assert_eq(Seinc.vec2_scale([3, 4], 2)[1], 8)
+assert_eq(Seinc.vec2_magnitude([3, 4]), 5.0)
+assert_eq(Seinc.vec2_normalize([3, 4])[0], 0.6)
+assert_eq(Seinc.vec2_normalize([3, 4])[1], 0.8)
+assert_eq(Seinc.vec2_dot([1, 2], [3, 4]), 11)
+assert_eq(Seinc.vec2_cross([3, 4], [5, 6]), -2)
+assert_eq(Seinc.vec2_distance([0, 0], [3, 4]), 5.0)
+# rotating [1, 0] by 45 degrees gives the unit diagonal
+let diag = Seinc.vec2_rotate([1, 0], math.pi / 4)
+assert_eq(Seinc.approx_eq(diag[0], math.sqrt(0.5), 0.000000000001), true)
+assert_eq(Seinc.approx_eq(diag[1], math.sqrt(0.5), 0.000000000001), true)
+# rotation by zero angle is the identity (element-wise; assert_eq
+# compares arrays by reference)
+assert_eq(Seinc.vec2_rotate([1, 0], 0)[0], 1)
+assert_eq(Seinc.vec2_rotate([1, 0], 0)[1], 0)
+
+# momentum conservation across an inelastic collision
+let p_before = Seinc.total_momentum_1d(4, 5, 6, -1)
+let v_after = Seinc.inelastic_final_velocity(4, 5, 6, -1)
+assert_eq(Seinc.momentum(10, v_after), p_before)
+
+echo("seinc.test.mz: all assertions passed")

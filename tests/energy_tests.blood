@@ -1,0 +1,21 @@
+namespace seinc.physics
+
+test "kinetic energy uses one half mass velocity squared" {
+    assert kinetic_energy(2.0, 3.0) == 9.0
+}
+
+test "potential energy is mass gravity height" {
+    assert potential_energy(2.0, 9.80665, 5.0) == 2.0 * 9.80665 * 5.0
+}
+
+test "work is force times displacement" {
+    assert work(8.0, 3.0) == 24.0
+}
+
+test "power is work divided by time" {
+    assert power(100.0, 5.0) == 20.0
+}
+
+test "mechanical energy sums kinetic and potential" {
+    assert mechanical_energy(9.0, potential_energy(2.0, 9.80665, 5.0)) == 9.0 + potential_energy(2.0, 9.80665, 5.0)
+}

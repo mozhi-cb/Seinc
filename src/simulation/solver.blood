@@ -1,0 +1,18 @@
+namespace seinc.simulation
+
+/// Explicit Euler position step (no acceleration term):
+/// x' = x + v * dt.
+pub fn euler_position(position_m: f64, velocity_m_s: f64, dt_s: f64) -> f64 {
+    position_m + velocity_m_s * dt_s
+}
+
+/// Explicit Euler velocity step: v' = v + a * dt.
+pub fn euler_velocity(velocity_m_s: f64, acceleration_m_s2: f64, dt_s: f64) -> f64 {
+    velocity_m_s + acceleration_m_s2 * dt_s
+}
+
+/// Semi-implicit (symplectic) Euler position step: the position is
+/// advanced with the UPDATED velocity: x' = x + v_new * dt.
+pub fn semi_implicit_position(position_m: f64, updated_velocity_m_s: f64, dt_s: f64) -> f64 {
+    position_m + updated_velocity_m_s * dt_s
+}

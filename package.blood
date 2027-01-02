@@ -1,0 +1,14 @@
+/// Seinc: Blood-powered physics library for the Mozhi package ecosystem.
+///
+/// Blood package manifest. The Blood source tree (src/**/*.blood) is the
+/// canonical implementation; the Mozhi layer (mozhi/) binds it into the
+/// MZX package format.
+///
+/// The pre-alpha Blood toolchain accepts this manifest shape (recovered
+/// verbatim from the original Seinc history, bb007f8) — only the comment
+/// header was updated.
+Package {
+    name: "seinc"
+    src: "."
+    caps: []
+}

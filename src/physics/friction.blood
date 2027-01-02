@@ -1,0 +1,9 @@
+namespace seinc.physics
+
+/// Kinetic friction magnitude: F_f = mu * N.
+/// SI inputs: coefficient of kinetic friction (dimensionless), normal
+/// force in newtons.
+/// Output: newtons (magnitude; direction opposes sliding).
+pub fn friction_force(friction_coefficient: f64, normal_force_n: f64) -> f64 {
+    friction_coefficient * normal_force_n
+}

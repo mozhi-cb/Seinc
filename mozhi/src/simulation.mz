@@ -1,0 +1,147 @@
+# seinc.simulation — Mozhi port of the canonical Blood sources
+# (src/simulation/*.blood): solver steps, point particles, two-body
+# state and world aggregates.
+#
+# The Mozhi layer extends the Blood scalar surface with array-based
+# aggregates (center_of_mass, total_momentum, total_kinetic_energy
+# over lists of masses/positions/velocities); the Blood counterparts
+# take two bodies as separate scalars because pre-alpha Blood has no
+# array surface. Formula parity is exact.
+
+import math
+
+# --- solver (explicit and semi-implicit Euler steps) -----------------
+
+# Explicit Euler position step (no acceleration term): x' = x + v*dt.
+fn euler_position(position_m, velocity_m_s, dt_s) {
+    return position_m + velocity_m_s * dt_s
+}
+
+# Explicit Euler velocity step: v' = v + a*dt.
+fn euler_velocity(velocity_m_s, acceleration_m_s2, dt_s) {
+    return velocity_m_s + acceleration_m_s2 * dt_s
+}
+
+# Semi-implicit (symplectic) Euler position step: the position is
+# advanced with the UPDATED velocity: x' = x + v_new*dt.
+fn semi_implicit_position(position_m, updated_velocity_m_s, dt_s) {
+    return position_m + updated_velocity_m_s * dt_s
+}
+
+# One full semi-implicit Euler step for a point mass under constant
+# acceleration. Returns [new_position, new_velocity]:
+#   v_new = v + a*dt
+#   x_new = x + v_new*dt
+fn semi_implicit_euler(position_m, velocity_m_s, acceleration_m_s2, dt_s) {
+    let v_new = velocity_m_s + acceleration_m_s2 * dt_s
+    let x_new = position_m + v_new * dt_s
+    return [x_new, v_new]
+}
+
+# --- point particle --------------------------------------------------
+
+# Acceleration of a point particle under a net force: a = F / m.
+fn particle_acceleration(force_n, mass_kg) {
+    assert(mass_kg != 0, "particle acceleration requires a non-zero mass")
+    return force_n * 1.0 / mass_kg
+}
+
+# Linear momentum of a point particle: p = m * v.
+fn particle_momentum(mass_kg, velocity_m_s) {
+    return mass_kg * velocity_m_s
+}
+
+# Kinetic energy of a point particle: E_k = 1/2 * m * v^2.
+fn particle_kinetic_energy(mass_kg, velocity_m_s) {
+    return 0.5 * mass_kg * velocity_m_s * velocity_m_s
+}
+
+# --- rigid bodies -----------------------------------------------------
+
+# Total mass of two rigid bodies: m = m1 + m2.
+fn total_mass(mass1_kg, mass2_kg) {
+    return mass1_kg + mass2_kg
+}
+
+# One-dimensional centre of mass of two bodies:
+# x_com = (m1*x1 + m2*x2) / (m1 + m2).
+fn center_of_mass_2(mass1_kg, position1_m, mass2_kg, position2_m) {
+    assert(mass1_kg + mass2_kg != 0, "centre of mass requires a non-zero combined mass")
+    return (mass1_kg * position1_m + mass2_kg * position2_m) * 1.0 / (mass1_kg + mass2_kg)
+}
+
+# Centre of mass over parallel arrays: masses_kg[i] pairs with
+# positions_m[i]. Returns metres.
+fn center_of_mass(masses_kg, positions_m) {
+    assert(len(masses_kg) == len(positions_m),
+           "center_of_mass requires equal-length masses and positions arrays")
+    assert(len(masses_kg) > 0, "center_of_mass requires at least one body")
+    let total_m = 0
+    let weighted = 0
+    let i = 0
+    while i < len(masses_kg) {
+        total_m = total_m + masses_kg[i]
+        weighted = weighted + masses_kg[i] * positions_m[i]
+        i = i + 1
+    }
+    assert(total_m != 0, "centre of mass requires a non-zero combined mass")
+    return weighted * 1.0 / total_m
+}
+
+# --- world aggregates -------------------------------------------------
+
+# Total kinetic energy of a two-body system:
+# E = 1/2*m1*v1^2 + 1/2*m2*v2^2 (joules).
+fn total_kinetic_energy_2(mass1_kg, velocity1_m_s, mass2_kg, velocity2_m_s) {
+    return 0.5 * mass1_kg * velocity1_m_s * velocity1_m_s + 0.5 * mass2_kg * velocity2_m_s * velocity2_m_s
+}
+
+# Total momentum of a two-body system (1-D): p = m1*v1 + m2*v2.
+fn total_momentum_2(mass1_kg, velocity1_m_s, mass2_kg, velocity2_m_s) {
+    return mass1_kg * velocity1_m_s + mass2_kg * velocity2_m_s
+}
+
+# Total kinetic energy over parallel arrays (joules).
+fn total_kinetic_energy(masses_kg, velocities_m_s) {
+    assert(len(masses_kg) == len(velocities_m_s),
+           "total_kinetic_energy requires equal-length masses and velocities arrays")
+    let total = 0
+    let i = 0
+    while i < len(masses_kg) {
+        total = total + 0.5 * masses_kg[i] * velocities_m_s[i] * velocities_m_s[i]
+        i = i + 1
+    }
+    return total
+}
+
+# Total momentum over parallel arrays (1-D, signed).
+fn total_momentum(masses_kg, velocities_m_s) {
+    assert(len(masses_kg) == len(velocities_m_s),
+           "total_momentum requires equal-length masses and velocities arrays")
+    let total = 0
+    let i = 0
+    while i < len(masses_kg) {
+        total = total + masses_kg[i] * velocities_m_s[i]
+        i = i + 1
+    }
+    return total
+}
+
+# Mean speed over parallel arrays: total distance / total time across
+# uniform segments. distances_m[i] pairs with durations_s[i].
+fn mean_speed(distances_m, durations_s) {
+    assert(len(distances_m) == len(durations_s),
+           "mean_speed requires equal-length distances and durations arrays")
+    assert(len(distances_m) > 0, "mean_speed requires at least one segment")
+    let dist = 0
+    let time = 0
+    let i = 0
+    while i < len(distances_m) {
+        assert(durations_s[i] > 0, "mean_speed requires positive durations")
+        dist = dist + distances_m[i]
+        time = time + durations_s[i]
+        i = i + 1
+    }
+    assert(time > 0, "mean_speed requires a non-zero total duration")
+    return dist * 1.0 / time
+}

@@ -1,0 +1,40 @@
+namespace seinc.physics
+
+/// Perfectly inelastic collision: both bodies move together afterwards.
+/// Final velocity: v' = (m1 * u1 + m2 * u2) / (m1 + m2).
+/// SI inputs: masses in kilograms, pre-collision velocities in metres
+/// per second (signed).
+/// Output: metres per second.
+/// The caller must provide a non-zero combined mass.
+pub fn inelastic_final_velocity(mass1_kg: f64, velocity1_m_s: f64, mass2_kg: f64, velocity2_m_s: f64) -> f64 {
+    (mass1_kg * velocity1_m_s + mass2_kg * velocity2_m_s) / (mass1_kg + mass2_kg)
+}
+
+/// Relative separation speed after a collision with restitution e:
+/// v_sep = e * (u1 - u2).
+/// SI inputs: restitution coefficient (dimensionless), pre-collision
+/// velocities in metres per second (signed).
+/// Output: metres per second.
+pub fn restitution_separation_speed(restitution: f64, velocity1_m_s: f64, velocity2_m_s: f64) -> f64 {
+    restitution * (velocity1_m_s - velocity2_m_s)
+}
+
+/// Elastic collision, body 1 final velocity (1-D, head-on):
+/// v1' = ((m1 - m2) * u1 + 2 * m2 * u2) / (m1 + m2).
+/// SI inputs: masses in kilograms, pre-collision velocities in metres
+/// per second (signed).
+/// Output: metres per second.
+/// The caller must provide a non-zero combined mass.
+pub fn elastic_final_velocity_1(mass1_kg: f64, mass2_kg: f64, velocity1_m_s: f64, velocity2_m_s: f64) -> f64 {
+    ((mass1_kg - mass2_kg) * velocity1_m_s + 2.0 * mass2_kg * velocity2_m_s) / (mass1_kg + mass2_kg)
+}
+
+/// Elastic collision, body 2 final velocity (1-D, head-on):
+/// v2' = ((m2 - m1) * u2 + 2 * m1 * u1) / (m1 + m2).
+/// SI inputs: masses in kilograms, pre-collision velocities in metres
+/// per second (signed).
+/// Output: metres per second.
+/// The caller must provide a non-zero combined mass.
+pub fn elastic_final_velocity_2(mass1_kg: f64, mass2_kg: f64, velocity1_m_s: f64, velocity2_m_s: f64) -> f64 {
+    ((mass2_kg - mass1_kg) * velocity2_m_s + 2.0 * mass1_kg * velocity1_m_s) / (mass1_kg + mass2_kg)
+}

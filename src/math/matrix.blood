@@ -1,0 +1,25 @@
+namespace seinc.math
+
+/// 2-x-2 matrices are passed row-major as four scalars
+/// (a b / c d). Determinant: a * d - b * c.
+pub fn det2(a: f64, b: f64, c: f64, d: f64) -> f64 {
+    a * d - b * c
+}
+
+/// Trace of a 2-x-2 matrix: a + d.
+pub fn trace2(a: f64, d: f64) -> f64 {
+    a + d
+}
+
+/// 3-x-3 matrices are passed row-major as nine scalars
+/// (a b c / d e f / g h i).
+/// Determinant via the rule of Sarrus:
+/// aei + bfg + cdh - ceg - bdi - afh.
+pub fn det3(a: f64, b: f64, c: f64, d: f64, e: f64, f: f64, g: f64, h: f64, i: f64) -> f64 {
+    a * e * i + b * f * g + c * d * h - c * e * g - b * d * i - a * f * h
+}
+
+/// Trace of a 3-x-3 matrix: a + e + i.
+pub fn trace3(a: f64, e: f64, i: f64) -> f64 {
+    a + e + i
+}

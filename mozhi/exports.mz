@@ -1,0 +1,263 @@
+# Seinc — public Mozhi export surface.
+#
+# `import Seinc` binds exactly the pub functions below (the package
+# module uses pub, so everything else stays private — PKG011).
+# Every delegate forwards to the implementation modules:
+#   ./src/physics.mz    (port of src/physics/*.blood)
+#   ./src/math.mz       (port of src/math/*.blood)
+#   ./src/simulation.mz (port of src/simulation/*.blood)
+#   ./types.mz          (2-D vector values for Mozhi consumers)
+#
+# The native export surface (MZX container, build/adapter/adapter.c)
+# covers the eight core physics functions; the full API is available
+# through this source surface. `mz pkg build` records these pub
+# functions as the package export table (build/summary.toml).
+
+# Import paths are written relative to the PACKAGE ROOT: the runtime
+# sets the package root as the import context while evaluating an
+# installed package entry, and file imports fall back to the process
+# working directory (so `mz test` from the package root also works).
+import physics from "mozhi/src/physics.mz"
+import smath from "mozhi/src/math.mz"
+import simulation from "mozhi/src/simulation.mz"
+import types from "mozhi/types.mz"
+
+# --- mechanics ------------------------------------------------------
+
+pub fn impulse(force_n, time_s) { return physics.impulse(force_n, time_s) }
+
+pub fn pressure(force_n, area_m2) { return physics.pressure(force_n, area_m2) }
+
+pub fn density(mass_kg, volume_m3) { return physics.density(mass_kg, volume_m3) }
+
+# --- motion ---------------------------------------------------------
+
+pub fn speed(distance_m, time_s) { return physics.speed(distance_m, time_s) }
+
+pub fn acceleration(initial_velocity_m_s, final_velocity_m_s, time_s) {
+    return physics.acceleration(initial_velocity_m_s, final_velocity_m_s, time_s)
+}
+
+pub fn displacement(initial_velocity_m_s, acceleration_m_s2, time_s) {
+    return physics.displacement(initial_velocity_m_s, acceleration_m_s2, time_s)
+}
+
+pub fn final_velocity(initial_velocity_m_s, acceleration_m_s2, time_s) {
+    return physics.final_velocity(initial_velocity_m_s, acceleration_m_s2, time_s)
+}
+
+# --- momentum -------------------------------------------------------
+
+pub fn momentum(mass_kg, velocity_m_s) { return physics.momentum(mass_kg, velocity_m_s) }
+
+pub fn total_momentum_1d(mass1_kg, velocity1_m_s, mass2_kg, velocity2_m_s) {
+    return physics.total_momentum_1d(mass1_kg, velocity1_m_s, mass2_kg, velocity2_m_s)
+}
+
+# --- force ----------------------------------------------------------
+
+pub fn force(mass_kg, acceleration_m_s2) { return physics.force(mass_kg, acceleration_m_s2) }
+
+pub fn hooke_force(spring_constant_n_per_m, displacement_m) {
+    return physics.hooke_force(spring_constant_n_per_m, displacement_m)
+}
+
+# --- energy ---------------------------------------------------------
+
+pub fn kinetic_energy(mass_kg, velocity_m_s) {
+    return physics.kinetic_energy(mass_kg, velocity_m_s)
+}
+
+pub fn potential_energy(mass_kg, gravity_m_s2, height_m) {
+    return physics.potential_energy(mass_kg, gravity_m_s2, height_m)
+}
+
+pub fn work(force_n, displacement_m) { return physics.work(force_n, displacement_m) }
+
+pub fn power(work_j, time_s) { return physics.power(work_j, time_s) }
+
+pub fn mechanical_energy(kinetic_energy_j, potential_energy_j) {
+    return physics.mechanical_energy(kinetic_energy_j, potential_energy_j)
+}
+
+# --- collision ------------------------------------------------------
+
+pub fn inelastic_final_velocity(mass1_kg, velocity1_m_s, mass2_kg, velocity2_m_s) {
+    return physics.inelastic_final_velocity(mass1_kg, velocity1_m_s, mass2_kg, velocity2_m_s)
+}
+
+pub fn restitution_separation_speed(restitution, velocity1_m_s, velocity2_m_s) {
+    return physics.restitution_separation_speed(restitution, velocity1_m_s, velocity2_m_s)
+}
+
+pub fn elastic_final_velocity_1(mass1_kg, mass2_kg, velocity1_m_s, velocity2_m_s) {
+    return physics.elastic_final_velocity_1(mass1_kg, mass2_kg, velocity1_m_s, velocity2_m_s)
+}
+
+pub fn elastic_final_velocity_2(mass1_kg, mass2_kg, velocity1_m_s, velocity2_m_s) {
+    return physics.elastic_final_velocity_2(mass1_kg, mass2_kg, velocity1_m_s, velocity2_m_s)
+}
+
+# --- gravity --------------------------------------------------------
+
+pub fn gravitational_force(mass1_kg, mass2_kg, distance_m) {
+    return physics.gravitational_force(mass1_kg, mass2_kg, distance_m)
+}
+
+pub fn weight(mass_kg, gravity_m_s2) { return physics.weight(mass_kg, gravity_m_s2) }
+
+# --- friction -------------------------------------------------------
+
+pub fn friction_force(friction_coefficient, normal_force_n) {
+    return physics.friction_force(friction_coefficient, normal_force_n)
+}
+
+# --- rotation -------------------------------------------------------
+
+pub fn torque(force_n, lever_arm_m) { return physics.torque(force_n, lever_arm_m) }
+
+pub fn moment_of_inertia_point(mass_kg, radius_m) {
+    return physics.moment_of_inertia_point(mass_kg, radius_m)
+}
+
+pub fn angular_momentum(moment_of_inertia, angular_velocity_rad_s) {
+    return physics.angular_momentum(moment_of_inertia, angular_velocity_rad_s)
+}
+
+pub fn rotational_kinetic_energy(moment_of_inertia, angular_velocity_rad_s) {
+    return physics.rotational_kinetic_energy(moment_of_inertia, angular_velocity_rad_s)
+}
+
+# --- math: scalar ---------------------------------------------------
+
+pub fn clamp(value, low, high) { return smath.clamp(value, low, high) }
+
+pub fn lerp(start, end, t) { return smath.lerp(start, end, t) }
+
+pub fn approx_eq(a, b, tolerance) { return smath.approx_eq(a, b, tolerance) }
+
+pub fn squared_distance(a, b) { return smath.squared_distance(a, b) }
+
+# --- math: 2-D vector components ------------------------------------
+
+pub fn dot2(x1, y1, x2, y2) { return smath.dot2(x1, y1, x2, y2) }
+
+pub fn cross2(x1, y1, x2, y2) { return smath.cross2(x1, y1, x2, y2) }
+
+pub fn magnitude2(x, y) { return smath.magnitude2(x, y) }
+
+pub fn magnitude_squared2(x, y) { return smath.magnitude_squared2(x, y) }
+
+pub fn distance2(x1, y1, x2, y2) { return smath.distance2(x1, y1, x2, y2) }
+
+pub fn distance_squared2(x1, y1, x2, y2) {
+    return smath.distance_squared2(x1, y1, x2, y2)
+}
+
+# --- math: matrices -------------------------------------------------
+
+pub fn det2(a, b, c, d) { return smath.det2(a, b, c, d) }
+
+pub fn trace2(a, d) { return smath.trace2(a, d) }
+
+pub fn det3(a, b, c, d, e, f, g, h, i) {
+    return smath.det3(a, b, c, d, e, f, g, h, i)
+}
+
+pub fn trace3(a, e, i) { return smath.trace3(a, e, i) }
+
+# --- math: SI constants --------------------------------------------
+
+pub fn speed_of_light() { return smath.speed_of_light() }
+
+pub fn gravitational_acceleration() { return smath.gravitational_acceleration() }
+
+pub fn gravitational_constant() { return smath.gravitational_constant() }
+
+pub fn planck_constant() { return smath.planck_constant() }
+
+pub fn avogadro_constant() { return smath.avogadro_constant() }
+
+pub fn gas_constant() { return smath.gas_constant() }
+
+# --- simulation -----------------------------------------------------
+
+pub fn euler_position(position_m, velocity_m_s, dt_s) {
+    return simulation.euler_position(position_m, velocity_m_s, dt_s)
+}
+
+pub fn euler_velocity(velocity_m_s, acceleration_m_s2, dt_s) {
+    return simulation.euler_velocity(velocity_m_s, acceleration_m_s2, dt_s)
+}
+
+pub fn semi_implicit_position(position_m, updated_velocity_m_s, dt_s) {
+    return simulation.semi_implicit_position(position_m, updated_velocity_m_s, dt_s)
+}
+
+pub fn semi_implicit_euler(position_m, velocity_m_s, acceleration_m_s2, dt_s) {
+    return simulation.semi_implicit_euler(position_m, velocity_m_s, acceleration_m_s2, dt_s)
+}
+
+pub fn particle_acceleration(force_n, mass_kg) {
+    return simulation.particle_acceleration(force_n, mass_kg)
+}
+
+pub fn particle_momentum(mass_kg, velocity_m_s) {
+    return simulation.particle_momentum(mass_kg, velocity_m_s)
+}
+
+pub fn particle_kinetic_energy(mass_kg, velocity_m_s) {
+    return simulation.particle_kinetic_energy(mass_kg, velocity_m_s)
+}
+
+pub fn total_mass(mass1_kg, mass2_kg) { return simulation.total_mass(mass1_kg, mass2_kg) }
+
+pub fn center_of_mass_2(mass1_kg, position1_m, mass2_kg, position2_m) {
+    return simulation.center_of_mass_2(mass1_kg, position1_m, mass2_kg, position2_m)
+}
+
+pub fn center_of_mass(masses_kg, positions_m) {
+    return simulation.center_of_mass(masses_kg, positions_m)
+}
+
+pub fn total_kinetic_energy_2(mass1_kg, velocity1_m_s, mass2_kg, velocity2_m_s) {
+    return simulation.total_kinetic_energy_2(mass1_kg, velocity1_m_s, mass2_kg, velocity2_m_s)
+}
+
+pub fn total_momentum_2(mass1_kg, velocity1_m_s, mass2_kg, velocity2_m_s) {
+    return simulation.total_momentum_2(mass1_kg, velocity1_m_s, mass2_kg, velocity2_m_s)
+}
+
+pub fn total_kinetic_energy(masses_kg, velocities_m_s) {
+    return simulation.total_kinetic_energy(masses_kg, velocities_m_s)
+}
+
+pub fn total_momentum(masses_kg, velocities_m_s) {
+    return simulation.total_momentum(masses_kg, velocities_m_s)
+}
+
+pub fn mean_speed(distances_m, durations_s) {
+    return simulation.mean_speed(distances_m, durations_s)
+}
+
+# --- types: 2-D vector values ---------------------------------------
+
+pub fn vec2(x, y) { return types.vec2(x, y) }
+
+pub fn vec2_add(a, b) { return types.vec2_add(a, b) }
+
+pub fn vec2_sub(a, b) { return types.vec2_sub(a, b) }
+
+pub fn vec2_scale(a, s) { return types.vec2_scale(a, s) }
+
+pub fn vec2_magnitude(a) { return types.vec2_magnitude(a) }
+
+pub fn vec2_normalize(a) { return types.vec2_normalize(a) }
+
+pub fn vec2_dot(a, b) { return types.vec2_dot(a, b) }
+
+pub fn vec2_cross(a, b) { return types.vec2_cross(a, b) }
+
+pub fn vec2_distance(a, b) { return types.vec2_distance(a, b) }
+
+pub fn vec2_rotate(a, angle_rad) { return types.vec2_rotate(a, angle_rad) }

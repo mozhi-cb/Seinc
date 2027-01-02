@@ -1,0 +1,36 @@
+# Seinc integration smoke (V10) — runs via `mz run tests/integration/smoke.mz`
+# from the package root during `mz pkg verify --full`.
+#
+# Exercises the same export surface a consumer binds after installing
+# the package, by resolving the package entry through the file-import
+# fallback chain (CWD = package root). The fully installed-package
+# flow is covered by V15 (temp-scope install + import) and by
+# tests/integration_tests.mz (manual, against a real install scope).
+
+import Seinc from "mozhi/exports.mz"
+
+# recovered core formulas
+assert_eq(Seinc.momentum(4, 6), 24)
+assert_eq(Seinc.kinetic_energy(2, 3), 9.0)
+assert_eq(Seinc.power(100, 5), 20)
+assert_eq(Seinc.acceleration(2, 10, 4), 2)
+assert_eq(Seinc.density(12, 3), 4)
+
+# extended API across the module layer
+assert_eq(Seinc.elastic_final_velocity_1(4, 6, 5, 1), 0.2)
+assert_eq(Seinc.elastic_final_velocity_2(4, 6, 5, 1), 4.2)
+assert_eq(Seinc.inelastic_final_velocity(4, 5, 6, -1), 1.4)
+assert_eq(Seinc.magnitude2(3, 4), 5.0)
+assert_eq(Seinc.det3(1, 2, 3, 4, 5, 6, 7, 8, 10), -3)
+assert_eq(Seinc.center_of_mass([2, 3], [0, 6]), 3.6)
+assert_eq(Seinc.vec2_dot([1, 2], [3, 4]), 11)
+assert_eq(Seinc.speed_of_light(), 299792458.0)
+assert_eq(Seinc.gravitational_acceleration(), 9.80665)
+
+# physics scenario: friction-block acceleration chain
+let normal = Seinc.weight(10, 9.80665)
+let friction = Seinc.friction_force(0.3, normal)
+let accel = Seinc.particle_acceleration(50 - friction, 10)
+assert_eq(Seinc.approx_eq(accel, 2.058005, 0.00001), true)
+
+echo("V10 integration smoke: export surface verified")

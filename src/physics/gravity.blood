@@ -1,0 +1,17 @@
+namespace seinc.physics
+
+/// Newton's law of universal gravitation: F = G * m1 * m2 / r^2.
+/// SI inputs: masses in kilograms, centre-to-centre distance in metres.
+/// Output: newtons.
+/// The caller must provide a non-zero distance.
+pub fn gravitational_force(mass1_kg: f64, mass2_kg: f64, distance_m: f64) -> f64 {
+    seinc.math.constants.gravitational_constant() * mass1_kg * mass2_kg / (distance_m * distance_m)
+}
+
+/// Weight near a planet surface: W = m * g.
+/// SI inputs: mass in kilograms, surface gravity in metres per second
+/// squared.
+/// Output: newtons.
+pub fn weight(mass_kg: f64, gravity_m_s2: f64) -> f64 {
+    mass_kg * gravity_m_s2
+}

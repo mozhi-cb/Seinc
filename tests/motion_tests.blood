@@ -1,0 +1,17 @@
+namespace seinc.physics
+
+test "displacement adds cruise and acceleration terms" {
+    assert displacement(5.0, 2.0, 3.0) == 24.0
+}
+
+test "final velocity adds acceleration over time" {
+    assert final_velocity(5.0, 2.0, 3.0) == 11.0
+}
+
+test "speed is distance divided by time" {
+    assert speed(100.0, 20.0) == 5.0
+}
+
+test "acceleration is change in velocity divided by time" {
+    assert acceleration(2.0, 10.0, 4.0) == 2.0
+}

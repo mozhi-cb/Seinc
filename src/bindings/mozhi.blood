@@ -1,0 +1,17 @@
+namespace seinc.bindings.mozhi
+
+/// Mozhi integration surface (informational, compiled into the MZX
+/// adapter when the Blood toolchain is available).
+///
+/// ABI version: this package targets MZX ABI v1 (MZX_ABI_VERSION from
+/// mzx_abi.h). The manifest [mzx] abi field must stay "1" until the
+/// runtime contract changes.
+pub fn abi_version() -> f64 {
+    1.0
+}
+
+/// Number of functions in the native export table (src/bindings/
+/// exports.blood, manifest [mzx.exports], build/adapter/adapter.c).
+pub fn export_count() -> f64 {
+    8.0
+}

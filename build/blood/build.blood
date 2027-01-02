@@ -1,0 +1,22 @@
+namespace seinc.build
+
+/// Blood build driver.
+///
+/// Intended for the pre-alpha Blood toolchain, which documents three
+/// commands today: `blood test`, `blood check`, `blood lint`. This
+/// driver expresses the validation sequence Seinc requires before any
+/// artifact may be produced:
+///
+///   1. blood check   — type/shape validation of the package
+///   2. blood lint    — style diagnostics
+///   3. blood test    — the test suites in tests/*.blood
+///
+/// The native artifact step (Blood source -> shared library) is wired
+/// in scripts/build_native.sh as `blood build --output build/Seinc.so`;
+/// the exact build interface is expected to change while Blood is
+/// pre-alpha (documented in docs/BLOOD_BACKEND.md). The C adapter in
+/// build/adapter/adapter.c is the reference ABI target its output must
+/// satisfy.
+pub fn required_check_order() -> f64 {
+    3.0
+}

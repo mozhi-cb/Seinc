@@ -1,0 +1,16 @@
+# Seinc build target — macOS (arm64)
+#
+# The runtime platform triple on Apple Silicon is darwin-arm64 (uname
+# sysname "Darwin"); the artifact name follows the release convention
+# (macos).
+[target.darwin-arm64]
+triple = "darwin-arm64"
+artifact = "Seinc-0.1.0-macos-arm64.mzx"
+cc = "cc"
+pic = true
+
+[target.darwin-x86_64]
+triple = "darwin-x86_64"
+artifact = "Seinc-0.1.0-macos-x86_64.mzx"
+cc = "cc"
+pic = true

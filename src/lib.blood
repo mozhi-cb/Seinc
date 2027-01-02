@@ -1,0 +1,22 @@
+namespace seinc.lib
+
+/// Library root for the Seinc Blood source tree.
+///
+/// Modules:
+///   seinc.physics    — mechanics, motion, momentum, force, energy,
+///                      collision, gravity, friction, rotation
+///                      (src/physics/*.blood)
+///   seinc.math       — scalar, vector and matrix helpers plus SI
+///                      constants (src/math/*.blood)
+///   seinc.simulation — particle, body, world state and Euler solver
+///                      steps (src/simulation/*.blood)
+///   seinc.bindings   — the MZX export surface consumed by the Mozhi
+///                      package tooling (src/bindings/*.blood)
+///
+/// Consumers normally use the Mozhi package surface (`import Seinc`)
+/// rather than importing Blood namespaces directly; this root exists
+/// so `blood check` / `blood lint` have a single entry that reaches
+/// every module.
+pub fn smoke_test_value() -> f64 {
+    seinc.physics.momentum(4.0, 6.0)
+}
