@@ -1,0 +1,33 @@
+namespace seinc.physics
+
+/// Average speed: v = d / t.
+/// SI inputs: distance in metres, duration in seconds.
+/// Output: metres per second.
+/// The caller must provide a non-zero duration.
+pub fn speed(distance_m: f64, time_s: f64) -> f64 {
+    distance_m / time_s
+}
+
+/// Average acceleration: a = (v_final - v_initial) / t.
+/// SI inputs: velocities in metres per second, duration in seconds.
+/// Output: metres per second squared.
+/// The caller must provide a non-zero duration.
+pub fn acceleration(initial_velocity_m_s: f64, final_velocity_m_s: f64, time_s: f64) -> f64 {
+    (final_velocity_m_s - initial_velocity_m_s) / time_s
+}
+
+/// Displacement under constant acceleration: s = v0 * t + 1/2 * a * t^2.
+/// SI inputs: initial velocity in metres per second, acceleration in
+/// metres per second squared, duration in seconds.
+/// Output: metres.
+pub fn displacement(initial_velocity_m_s: f64, acceleration_m_s2: f64, time_s: f64) -> f64 {
+    initial_velocity_m_s * time_s + 0.5 * acceleration_m_s2 * time_s * time_s
+}
+
+/// Final velocity under constant acceleration: v = v0 + a * t.
+/// SI inputs: initial velocity in metres per second, acceleration in
+/// metres per second squared, duration in seconds.
+/// Output: metres per second.
+pub fn final_velocity(initial_velocity_m_s: f64, acceleration_m_s2: f64, time_s: f64) -> f64 {
+    initial_velocity_m_s + acceleration_m_s2 * time_s
+}

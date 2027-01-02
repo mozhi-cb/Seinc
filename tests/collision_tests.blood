@@ -1,0 +1,22 @@
+namespace seinc.physics
+
+test "perfectly inelastic collisions conserve momentum" {
+    assert inelastic_final_velocity(4.0, 5.0, 6.0, -1.0) == 1.4
+}
+
+test "restitution scales the relative separation speed" {
+    assert restitution_separation_speed(0.5, 6.0, 2.0) == 2.0
+}
+
+test "elastic collision body one" {
+    assert elastic_final_velocity_1(4.0, 6.0, 5.0, 1.0) == 0.2
+}
+
+test "elastic collision body two" {
+    assert elastic_final_velocity_2(4.0, 6.0, 5.0, 1.0) == 4.2
+}
+
+test "equal masses swap velocities elastically" {
+    assert elastic_final_velocity_1(5.0, 5.0, 3.0, -2.0) == -2.0
+    assert elastic_final_velocity_2(5.0, 5.0, 3.0, -2.0) == 3.0
+}

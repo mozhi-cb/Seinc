@@ -1,0 +1,36 @@
+namespace seinc.bindings.adapter.memory
+
+/// Memory ownership and lifetime bridge (MZX ABI v1, mzx_abi.h).
+///
+/// Arguments — runtime-owned:
+///   The runtime owns the entire mz_value argument tree. The adapter
+///   must NOT free argument values and must NOT retain any pointer
+///   into them after its export function returns. Seinc's exports read
+///   scalar fields and return immediately, so no retention occurs.
+///
+/// Return values — module-owned:
+///   The adapter allocates its return value with its own allocator
+///   (malloc) and returns it. The runtime DEEP-COPIES the tree into
+///   Mozhi objects and then calls the module's mz_value_free exactly
+///   once on the returned root. After that call the adapter must not
+///   access the tree.
+///
+/// mz_value_free contract for Seinc's surface:
+///   MZ_VALUE_FLOAT  -> free the node
+///   MZ_VALUE_ERROR  -> free the message buffer, then the node
+///   (arrays/maps/strings are never produced by this adapter; the
+///   implementation still handles them defensively so a future export
+///   surface cannot corrupt the heap.)
+///
+/// Lifetime:
+///   mz_module_init returns a STATIC descriptor — it is never freed.
+///   No global mutable state is used, so no teardown beyond
+///   mz_module_shutdown (optional, empty for this package) is needed.
+///
+/// Native dependency loading:
+///   The adapter is self-contained (libc + libm only). No dlopen of
+///   further libraries occurs; a Blood-generated library must keep the
+///   same property or document its dlopened dependencies explicitly.
+pub fn owns_no_global_state() -> f64 {
+    1.0
+}

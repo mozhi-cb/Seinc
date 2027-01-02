@@ -1,0 +1,13 @@
+namespace seinc.physics
+
+test "impulse is force times duration" {
+    assert impulse(10.0, 3.0) == 30.0
+}
+
+test "pressure is force divided by area" {
+    assert pressure(500.0, 2.0) == 250.0
+}
+
+test "density matches the recovered physics module" {
+    assert density(12.0, 3.0) == 4.0
+}

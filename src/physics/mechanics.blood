@@ -1,0 +1,24 @@
+namespace seinc.physics
+
+/// Impulse of a constant force over a time interval: J = F * dt.
+/// SI inputs: force in newtons, duration in seconds.
+/// Output: newton seconds.
+pub fn impulse(force_n: f64, time_s: f64) -> f64 {
+    force_n * time_s
+}
+
+/// Pressure of a force spread over an area: P = F / A.
+/// SI inputs: force in newtons, area in square metres.
+/// Output: pascals.
+/// The caller must provide a non-zero area.
+pub fn pressure(force_n: f64, area_m2: f64) -> f64 {
+    force_n / area_m2
+}
+
+/// Density: rho = m / V.
+/// SI inputs: mass in kilograms, volume in cubic metres.
+/// Output: kilograms per cubic metre.
+/// The caller must provide a non-zero volume.
+pub fn density(mass_kg: f64, volume_m3: f64) -> f64 {
+    mass_kg / volume_m3
+}

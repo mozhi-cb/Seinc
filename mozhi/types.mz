@@ -1,0 +1,66 @@
+# seinc types — 2-D vector values for Mozhi consumers.
+#
+# Pre-alpha Blood passes vectors as separate scalar components
+# (src/math/vector.blood); the Mozhi layer represents a vector as a
+# two-element array [x, y]. These helpers are the canonical type
+# surface; they compose with the scalar component functions re-exported
+# by the package (dot2, cross2, magnitude2, distance2).
+
+import math
+
+# Construct a 2-D vector value: [x, y].
+fn vec2(x, y) {
+    return [x, y]
+}
+
+# Component-wise sum: a + b.
+fn vec2_add(a, b) {
+    return [a[0] + b[0], a[1] + b[1]]
+}
+
+# Component-wise difference: a - b.
+fn vec2_sub(a, b) {
+    return [a[0] - b[0], a[1] - b[1]]
+}
+
+# Scalar multiple: s * a.
+fn vec2_scale(a, s) {
+    return [a[0] * s, a[1] * s]
+}
+
+# True magnitude: sqrt(x^2 + y^2).
+fn vec2_magnitude(a) {
+    return math.sqrt(a[0] * a[0] + a[1] * a[1])
+}
+
+# Unit vector in the direction of a. Fails on the zero vector.
+fn vec2_normalize(a) {
+    let m = math.sqrt(a[0] * a[0] + a[1] * a[1])
+    assert(m != 0, "vec2_normalize requires a non-zero vector")
+    return [a[0] / m, a[1] / m]
+}
+
+# Dot product of two vector values.
+fn vec2_dot(a, b) {
+    return a[0] * b[0] + a[1] * b[1]
+}
+
+# 2-D cross product (z component) of two vector values.
+fn vec2_cross(a, b) {
+    return a[0] * b[1] - a[1] * b[0]
+}
+
+# Euclidean distance between two point vectors.
+fn vec2_distance(a, b) {
+    let dx = a[0] - b[0]
+    let dy = a[1] - b[1]
+    return math.sqrt(dx * dx + dy * dy)
+}
+
+# Rotate a vector by an angle in radians (counter-clockwise):
+# [x*cos(t) - y*sin(t), x*sin(t) + y*cos(t)].
+fn vec2_rotate(a, angle_rad) {
+    let c = math.cos(angle_rad)
+    let s = math.sin(angle_rad)
+    return [a[0] * c - a[1] * s, a[0] * s + a[1] * c]
+}

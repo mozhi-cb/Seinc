@@ -1,0 +1,89 @@
+# Seinc — Blood-powered physics library for Mozhi
+#
+# Manifest for the Mozhi package tooling (`mz pkg build`, `mz pkg verify`,
+# `mz pkg publish`, `mz install`). Field set matches the fields actually
+# parsed by the Mozhi package manager manifest parser (mz_pkgman.cpp,
+# Mozhi 3.20.x): unknown sections/keys are forward-compatible extensions
+# and are ignored by older parsers.
+#
+# [language]/[compatibility]/[tests]/[verification] from the original
+# proposal map onto the supported fields below:
+#   [language]   -> [build] (build_command invokes the Blood toolchain)
+#   [compatibility] mozhi_abi = "1" -> [mzx] abi = "1"
+#   [exports] entry              -> [package] main (Mozhi export surface)
+#   [tests] command = "blood test" -> scripts/test.sh (Blood) + mz test (Mozhi)
+#   [verification] require_abi_check / require_integrity_hash
+#                                -> enforced by `mz pkg verify --full` (V06/V08)
+
+[package]
+name = "Seinc"
+version = "0.1.0"
+description = "Blood-powered physics library for Mozhi"
+main = "mozhi/exports.mz"
+type = "library"
+mozhi = "3.20.0"
+
+[dependencies]
+
+# Single-command build: invoked by `mz pkg build --format mzx` to produce
+# build/Seinc.so (the platform shared library wrapped into the MZX
+# container). The script prefers the real Blood compiler when installed
+# and otherwise builds the C implementation of the ABI adapter contract;
+# it never fabricates an artifact (see scripts/build_native.sh and
+# docs/BLOOD_BACKEND.md).
+[build]
+build_command = ["sh", "scripts/build_native.sh"]
+
+# MZX library container identity. The container metadata name is the
+# [package] name; the module runtime descriptor must match it exactly
+# (mzx_abi.h: mz_module_desc.name == container name).
+[mzx]
+module = "seinc"
+abi = "1"
+
+# Native export table (arity = argument count). Must match the export
+# table declared by build/adapter/adapter.c (mz_module_init) exactly —
+# `mz pkg verify --full` check V07 compares them.
+[mzx.exports]
+momentum = 2
+kinetic_energy = 2
+force = 2
+work = 2
+power = 2
+speed = 2
+acceleration = 3
+density = 2
+
+[release]
+enabled = true
+format = "mzx"
+# Distribution policy for `mz i <this package>`: source (full API on
+# every platform, no native-library management for consumers). The
+# binary MZX core remains installable from the package checkout or a
+# GitHub release (`install_binary_release` runs before any source
+# clone), and the artifacts are published per platform by CI.
+install = "source"
+artifact = "Seinc-0.1.0-linux-x86_64.mzx"
+
+# Platform triple -> artifact filename. Keys must match the runtime
+# mzx_platform_id() triple (linux-x86_64, linux-aarch64, darwin-arm64,
+# windows-x86_64, ...). Only artifacts actually built and verified on
+# their platform are published (see .github/workflows/release.yml).
+[release.platforms]
+linux-x86_64 = "Seinc-0.1.0-linux-x86_64.mzx"
+linux-aarch64 = "Seinc-0.1.0-linux-aarch64.mzx"
+android-aarch64 = "Seinc-0.1.0-android-aarch64.mzx"
+darwin-arm64 = "Seinc-0.1.0-macos-arm64.mzx"
+windows-x86_64 = "Seinc-0.1.0-windows-x86_64.mzx"
+
+# Informational (tera manifest extension): Seinc ships both Blood
+# sources and a Mozhi (.mz) binding/port layer.
+[source]
+language = "mixed"
+
+[targets]
+architectures = ["x86_64", "aarch64"]
+
+# `mz pkg publish` refuses to publish a package that declares false.
+[registry]
+publish = true

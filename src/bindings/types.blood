@@ -1,0 +1,26 @@
+namespace seinc.bindings.types
+
+/// Blood-to-Mozhi type surface (MZX ABI v1).
+///
+/// The MZX ABI (docs/ABI.md, mzx_abi.h) exchanges values as mz_value
+/// trees. The scalar export surface of this package uses exactly two
+/// mappings:
+///
+///   Blood          Mozhi MZX ABI v1      Notes
+///   -------------  --------------------  --------------------------
+///   f64 argument   MZ_VALUE_FLOAT        MZ_VALUE_INT accepted and
+///                                        coerced by the adapter
+///   f64 result     MZ_VALUE_FLOAT        module-allocated
+///   failure        MZ_VALUE_ERROR        message string, module-
+///                                        allocated (division by
+///                                        zero, wrong argument type)
+///
+/// Pointer ownership, lifetime and dependency rules are specified in
+/// build/adapter/type_mapping.blood and build/adapter/memory_bridge.blood.
+///
+/// Pre-alpha Blood has no numeric-conversion surface, so the coercion
+/// helper is the identity function; the compiled adapter performs the
+/// real INT -> FLOAT coercion (build/adapter/adapter.c).
+pub fn to_f64(value: f64) -> f64 {
+    value
+}

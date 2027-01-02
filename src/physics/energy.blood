@@ -1,0 +1,36 @@
+namespace seinc.physics
+
+/// Kinetic energy: E_k = 1/2 * m * v^2.
+/// SI inputs: kilograms and metres per second.
+/// Output: joules.
+pub fn kinetic_energy(mass_kg: f64, velocity_m_s: f64) -> f64 {
+    0.5 * mass_kg * velocity_m_s * velocity_m_s
+}
+
+/// Gravitational potential energy near a planet surface: E_p = m * g * h.
+/// SI inputs: mass in kilograms, surface gravity in metres per second
+/// squared, height in metres.
+/// Output: joules.
+pub fn potential_energy(mass_kg: f64, gravity_m_s2: f64, height_m: f64) -> f64 {
+    mass_kg * gravity_m_s2 * height_m
+}
+
+/// Work for a constant force parallel to displacement: W = F * d.
+/// SI inputs: newtons and metres.
+/// Output: joules.
+pub fn work(force_n: f64, displacement_m: f64) -> f64 {
+    force_n * displacement_m
+}
+
+/// Average power: P = W / t.
+/// The caller must provide a non-zero duration.
+pub fn power(work_j: f64, time_s: f64) -> f64 {
+    work_j / time_s
+}
+
+/// Total mechanical energy: E = E_k + E_p.
+/// SI inputs: kinetic and potential energy in joules.
+/// Output: joules.
+pub fn mechanical_energy(kinetic_energy_j: f64, potential_energy_j: f64) -> f64 {
+    kinetic_energy_j + potential_energy_j
+}

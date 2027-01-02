@@ -1,0 +1,9 @@
+namespace seinc.physics
+
+test "momentum is mass times velocity" {
+    assert momentum(4.0, 6.0) == 24.0
+}
+
+test "total momentum sums both bodies" {
+    assert total_momentum_1d(3.0, 4.0, 5.0, -2.0) == 2.0
+}

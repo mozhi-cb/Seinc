@@ -1,0 +1,31 @@
+namespace seinc.physics
+
+/// Torque of a force applied perpendicular to a lever arm: tau = F * r.
+/// SI inputs: force in newtons, lever arm in metres.
+/// Output: newton metres.
+pub fn torque(force_n: f64, lever_arm_m: f64) -> f64 {
+    force_n * lever_arm_m
+}
+
+/// Moment of inertia of a point mass about an axis: I = m * r^2.
+/// SI inputs: mass in kilograms, distance to the axis in metres.
+/// Output: kilogram metres squared.
+pub fn moment_of_inertia_point(mass_kg: f64, radius_m: f64) -> f64 {
+    mass_kg * radius_m * radius_m
+}
+
+/// Angular momentum: L = I * omega.
+/// SI inputs: moment of inertia in kilogram metres squared, angular
+/// velocity in radians per second.
+/// Output: kilogram metres squared per second.
+pub fn angular_momentum(moment_of_inertia: f64, angular_velocity_rad_s: f64) -> f64 {
+    moment_of_inertia * angular_velocity_rad_s
+}
+
+/// Rotational kinetic energy: E_rot = 1/2 * I * omega^2.
+/// SI inputs: moment of inertia in kilogram metres squared, angular
+/// velocity in radians per second.
+/// Output: joules.
+pub fn rotational_kinetic_energy(moment_of_inertia: f64, angular_velocity_rad_s: f64) -> f64 {
+    0.5 * moment_of_inertia * angular_velocity_rad_s * angular_velocity_rad_s
+}

@@ -1,0 +1,111 @@
+name: Release
+
+# Publishes verified artifacts on a version tag (v*):
+#   1. Native targets build, verify (full pipeline) and upload their
+#      MZX container + SHA-256 sidecar.
+#   2. The release job collects only artifacts that were actually
+#      built and verified by the matrix jobs, attaches them to a
+#      GitHub release on mozhi-cb/Seinc, and stages the registry
+#      entry for MZLib (the hosted registry has no publish endpoint;
+#      the staged bundle is the documented integration path).
+#
+# Token: the workflow's GITHUB_TOKEN (least privilege, contents:write).
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  native:
+    name: ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-x86_64
+            os: ubuntu-24.04
+            stamp: linux-x86_64
+            artifact: Seinc-0.1.0-linux-x86_64.mzx
+          - target: linux-aarch64
+            os: ubuntu-24.04-arm
+            stamp: linux-aarch64
+            artifact: Seinc-0.1.0-linux-aarch64.mzx
+          - target: darwin-arm64
+            os: macos-14
+            stamp: darwin-arm64
+            artifact: Seinc-0.1.0-macos-arm64.mzx
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y build-essential libsqlite3-dev libssl-dev
+
+      - name: Install build dependencies (macOS)
+        if: runner.os == 'macOS'
+        run: brew install sqlite pkg-config
+
+      - name: Build Mozhi interpreter (stable v3.20.0 tag, unchanged)
+        run: |
+          git clone --depth 1 --branch v3.20.0 https://github.com/crossberry-in/mozhi.git /tmp/mozhi-src
+          make -C /tmp/mozhi-src/interpreter -j"$(sysctl -n hw.ncpu 2>/dev/null || nproc)"
+          echo "MZ_BIN=/tmp/mozhi-src/interpreter/build/mozhi" >> "$GITHUB_ENV"
+
+      - name: Build + package (native)
+        run: MZ_BIN="$MZ_BIN" SEINC_FORCE_BACKEND=adapter bash scripts/build.sh --format mzx --rebuild
+
+      - name: Full verification pipeline
+        run: MZ_BIN="$MZ_BIN" bash scripts/verify.sh
+
+      - name: SHA-256 sidecar
+        run: |
+          cd build
+          sha256sum "${{ matrix.artifact }}" > "${{ matrix.artifact }}.sha256"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.artifact }}
+          path: |
+            build/${{ matrix.artifact }}
+            build/${{ matrix.artifact }}.sha256
+            build/verify-report.json
+
+  release:
+    name: Attach verified artifacts to the GitHub release
+    needs: native
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download verified artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          pattern: release-*
+          merge-multiple: true
+
+      - name: List artifacts (nothing is attached that was not built)
+        run: ls -la dist/
+
+      - name: Create release with verified assets
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.mzx
+            dist/*.sha256
+          body: |
+            Seinc release — verified MZX library containers.
+
+            Each `.mzx` was built on its native platform runner and passed
+            the full `mz pkg verify --full` pipeline (V01..V16) before
+            upload; `.sha256` sidecars are attached for install-time
+            integrity checks.
+
+            Install:
+                mz pkg install Seinc-0.1.0-<platform>.mzx
+            or from source:
+                mz i github:mozhi-cb/Seinc

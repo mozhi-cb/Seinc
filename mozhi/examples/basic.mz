@@ -1,0 +1,28 @@
+# Seinc basic example — run from the package root:
+#   mz run mozhi/examples/basic.mz
+# (or against an installed package: `import Seinc` without a path)
+
+import Seinc from "../exports.mz"
+
+# Newton's second law
+echo(Seinc.force(5, 2))                    # 10
+
+# Kinetic energy of a 2 kg body at 3 m/s
+echo(Seinc.kinetic_energy(2, 3))           # 9.0
+
+# Momentum (the recovered Blood formula)
+echo(Seinc.momentum(4, 6))                 # 24
+
+# Elastic collision outcome
+echo(Seinc.elastic_final_velocity_1(4, 6, 5, 1))   # 0.2
+echo(Seinc.elastic_final_velocity_2(4, 6, 5, 1))   # 4.2
+
+# Vector helpers
+echo(Seinc.magnitude2(3, 4))               # 5.0
+echo(Seinc.vec2_add([1, 2], [3, 4]))       # [4, 6]
+
+# SI constants
+echo(Seinc.speed_of_light())               # 299792458.0
+
+# SI constants (see mozhi/src/math.mz for the full set)
+echo(Seinc.gravitational_acceleration())   # 9.80665

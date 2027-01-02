@@ -1,0 +1,9 @@
+# Seinc build target — windows (x86_64)
+#
+# Built with an ELF/PE cross toolchain or MinGW; the runtime platform
+# triple for Windows hosts is windows-x86_64.
+[target.windows-x86_64]
+triple = "windows-x86_64"
+artifact = "Seinc-0.1.0-windows-x86_64.mzx"
+cc = "x86_64-w64-mingw32-gcc"
+pic = true

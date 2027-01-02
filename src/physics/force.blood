@@ -1,0 +1,15 @@
+namespace seinc.physics
+
+/// Newton's second law: F = m * a.
+/// SI inputs: mass in kilograms, acceleration in metres per second squared.
+/// Output: newtons.
+pub fn force(mass_kg: f64, acceleration_m_s2: f64) -> f64 {
+    mass_kg * acceleration_m_s2
+}
+
+/// Hooke's law restoring-force magnitude: F = k * x.
+/// SI inputs: spring constant in newtons per metre, displacement in metres.
+/// Output: newtons (magnitude; direction is restoring).
+pub fn hooke_force(spring_constant_n_per_m: f64, displacement_m: f64) -> f64 {
+    spring_constant_n_per_m * displacement_m
+}

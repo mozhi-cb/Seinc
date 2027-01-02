@@ -1,0 +1,11 @@
+# Seinc build target — android (aarch64)
+#
+# Android reports uname sysname "Linux"; the android-aarch64 key is the
+# release-channel name used by the mozhi release pipeline for NDK
+# builds (PIE-conformant shared libraries built with the Android NDK).
+[target.android-aarch64]
+triple = "android-aarch64"
+artifact = "Seinc-0.1.0-android-aarch64.mzx"
+# cross builds need the Android NDK clang (target aarch64-unknown-linux-android)
+cc = "aarch64-linux-android21-clang"
+pic = true

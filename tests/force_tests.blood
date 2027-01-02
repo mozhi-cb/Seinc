@@ -1,0 +1,9 @@
+namespace seinc.physics
+
+test "force is mass times acceleration" {
+    assert force(5.0, 2.0) == 10.0
+}
+
+test "hooke force is stiffness times displacement" {
+    assert hooke_force(200.0, 0.05) == 10.0
+}

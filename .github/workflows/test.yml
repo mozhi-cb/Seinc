@@ -1,0 +1,73 @@
+name: Test
+
+# Runs on every push/PR:
+#   1. Blood source validation — structural checks over the canonical
+#      Blood tree (the Blood toolchain is pre-alpha and not installed
+#      on hosted runners; when it IS available on a runner the full
+#      blood check/lint/test suite runs, otherwise the step is
+#      reported as skipped, never as passed).
+#   2. Mozhi unit tests — builds the Mozhi interpreter from source at
+#      the stable v3.20.0 tag and runs tests/*.test.mz.
+
+on:
+  push:
+    branches: [main, 'feat/**']
+  pull_request:
+
+jobs:
+  blood-sources:
+    name: Blood source validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Canonical Blood tree present
+        run: |
+          test -f package.blood
+          test -f src/lib.blood
+          for f in src/physics/*.blood src/math/*.blood src/simulation/*.blood src/bindings/*.blood; do
+            test -f "$f" || { echo "missing $f"; exit 1; }
+          done
+          echo "Blood source tree complete"
+
+      - name: Blood namespace coverage
+        run: |
+          grep -q "^namespace seinc.physics" src/physics/mechanics.blood
+          grep -q "^namespace seinc.math.constants" src/math/constants.blood
+          grep -q "^namespace seinc.simulation" src/simulation/solver.blood
+          grep -q "^namespace seinc.bindings.exports" src/bindings/exports.blood
+          echo "namespaces OK"
+
+      - name: Blood toolchain suite (check/lint/test)
+        run: |
+          if command -v blood >/dev/null 2>&1; then
+            blood check && blood lint && blood test
+          else
+            echo "SKIP: no Blood toolchain on this runner (pre-alpha; install Blood to run)"
+          fi
+
+  mozhi-tests:
+    name: Mozhi unit tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: sudo apt-get update && sudo apt-get install -y build-essential libsqlite3-dev libssl-dev
+
+      - name: Build Mozhi interpreter (stable v3.20.0 tag, unchanged)
+        run: |
+          git clone --depth 1 --branch v3.20.0 https://github.com/crossberry-in/mozhi.git /tmp/mozhi-src
+          make -C /tmp/mozhi-src/interpreter -j"$(nproc)"
+          echo "MZ_BIN=/tmp/mozhi-src/interpreter/build/mozhi" >> "$GITHUB_ENV"
+
+      - name: Unit tests (tests/*.test.mz)
+        run: MZ_BIN="$MZ_BIN" bash scripts/test.sh
+
+      - name: Example runs
+        run: |
+          "$MZ_BIN" run mozhi/examples/basic.mz

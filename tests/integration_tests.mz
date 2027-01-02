@@ -1,0 +1,49 @@
+# Seinc — Mozhi integration test (manual run; the automated equivalent
+# is V15 in `mz pkg verify --full` and scripts/verify.sh).
+#
+# This script demonstrates the full consumer workflow against an
+# installed package. It assumes Seinc was installed into this project
+# first:
+#
+#   cd tests && mkdir -p /tmp/seinc-consumer && cd /tmp/seinc-consumer
+#   mz install <path-to-Seinc-checkout>
+#   mz run tests/integration_tests.mz   (from the Seinc checkout root,
+#                                        with the consumer project as
+#                                        the install scope)
+#
+# When the package is NOT installed the import fails with IMPORT001 —
+# that is the correct, honest behaviour (never silently fall back to a
+# source-path reimplementation).
+
+import Seinc
+
+# core formulas (recovered Blood implementation)
+assert_eq(Seinc.momentum(4, 6), 24)
+assert_eq(Seinc.kinetic_energy(2, 3), 9.0)
+assert_eq(Seinc.power(100, 5), 20)
+assert_eq(Seinc.acceleration(2, 10, 4), 2)
+
+# extended API
+assert_eq(Seinc.elastic_final_velocity_1(4, 6, 5, 1), 0.2)
+assert_eq(Seinc.elastic_final_velocity_2(4, 6, 5, 1), 4.2)
+assert_eq(Seinc.magnitude2(3, 4), 5.0)
+assert_eq(Seinc.det3(1, 2, 3, 4, 5, 6, 7, 8, 10), -3)
+assert_eq(Seinc.center_of_mass([2, 3], [0, 6]), 3.6)
+assert_eq(Seinc.vec2_dot([1, 2], [3, 4]), 11)
+assert_eq(Seinc.speed_of_light(), 299792458.0)
+
+# a small physics scenario: block pushed along a floor with friction
+let mass = 10
+let gravity = 9.80665
+let mu = 0.3
+let normal = Seinc.weight(mass, gravity)
+let friction = Seinc.friction_force(mu, normal)
+let applied = 50
+let net = applied - friction
+let accel = Seinc.particle_acceleration(net, mass)
+let v_final = Seinc.final_velocity(0, accel, 2)
+assert_eq(Seinc.approx_eq(friction, 29.41995, 0.00001), true)
+assert_eq(Seinc.approx_eq(accel, 2.058005, 0.00001), true)
+assert_eq(Seinc.approx_eq(v_final, 4.11601, 0.00001), true)
+
+echo("integration_tests.mz: imported installed package Seinc and verified physics results")

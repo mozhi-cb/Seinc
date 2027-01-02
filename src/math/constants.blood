@@ -1,0 +1,40 @@
+namespace seinc.math.constants
+
+/// SI defining constants and measured constants (CODATA exact values
+/// where the SI defines them). Exposed as functions because pre-alpha
+/// Blood has no constant-declaration surface yet.
+
+/// Speed of light in vacuum, c (SI defining constant, exact).
+pub fn speed_of_light() -> f64 {
+    299792458.0
+}
+
+/// Standard acceleration of gravity, g0 (SI defining constant, exact):
+/// 9.80665 metres per second squared.
+pub fn gravitational_acceleration() -> f64 {
+    9.80665
+}
+
+/// Newtonian constant of gravitation, G (CODATA 2018 recommended
+/// value): 6.674 x 10^-11 m^3 kg^-1 s^-2.
+pub fn gravitational_constant() -> f64 {
+    0.00000000006674
+}
+
+/// Planck constant, h (SI defining constant, exact):
+/// 6.62607015 x 10^-34 joule seconds.
+pub fn planck_constant() -> f64 {
+    0.000000000000000000000000000000000662607015
+}
+
+/// Avogadro constant, N_A (SI defining constant, exact):
+/// 6.02214076 x 10^23 per mole.
+pub fn avogadro_constant() -> f64 {
+    602214076000000000000000.0
+}
+
+/// Molar gas constant, R (CODATA 2018 exact via SI definitions):
+/// 8.314462618 joules per mole kelvin.
+pub fn gas_constant() -> f64 {
+    8.314462618
+}

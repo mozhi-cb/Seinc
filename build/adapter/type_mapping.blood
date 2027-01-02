@@ -1,0 +1,33 @@
+namespace seinc.bindings.adapter.types
+
+/// Type mapping between Blood physics values and the MZX ABI v1 value
+/// model (mz_value in mzx_abi.h).
+///
+///   Blood type      MZX ABI type        Adapter behaviour
+///   --------------- ------------------- ------------------------------
+///   f64 (argument)  MZ_VALUE_FLOAT      passed through as as.f
+///   (int literal)   MZ_VALUE_INT        coerced: as.i -> (double)as.i
+///                                       (Mozhi numbers are dynamic;
+///                                       the runtime passes INT when a
+///                                       caller writes a literal like
+///                                       momentum(4, 6))
+///   f64 (result)    MZ_VALUE_FLOAT      module-allocated, as.f
+///   failure         MZ_VALUE_ERROR      as.e.message (module-
+///                                       allocated NUL-terminated
+///                                       UTF-8); the runtime converts
+///                                       it into a Mozhi error object
+///
+/// Rejected at the boundary (never silently coerced):
+///   MZ_VALUE_NULL, MZ_VALUE_STRING, MZ_VALUE_BOOL, MZ_VALUE_ARRAY,
+///   MZ_VALUE_MAP, MZ_VALUE_CALLBACK -> MZ_VALUE_ERROR "expected <n>
+///   numeric arguments".
+///
+/// Argument count is validated against the declared arity: wrong count
+/// -> MZ_VALUE_ERROR. Wrong argument types never crash: they produce a
+/// Mozhi-visible error.
+///
+/// Strings are outside the v1 scalar surface of this package (the
+/// runtime rejects embedded NULs; Seinc exports no string functions).
+pub fn scalar_surface_size() -> f64 {
+    8.0
+}

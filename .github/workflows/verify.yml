@@ -1,0 +1,32 @@
+name: Verify
+
+# Full tera verification pipeline (V01..V16) on every push/PR:
+# manifest, sources, dependencies, build, MZX structure, ABI, exports,
+# checksums, unit tests, integration tests, compatibility, security,
+# architecture, reproducibility, installation test, final artifact.
+# A failed mandatory check blocks this workflow.
+
+on:
+  push:
+    branches: [main, 'feat/**']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    name: mz pkg verify --full
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: sudo apt-get update && sudo apt-get install -y build-essential libsqlite3-dev libssl-dev
+
+      - name: Build Mozhi interpreter (stable v3.20.0 tag, unchanged)
+        run: |
+          git clone --depth 1 --branch v3.20.0 https://github.com/crossberry-in/mozhi.git /tmp/mozhi-src
+          make -C /tmp/mozhi-src/interpreter -j"$(nproc)"
+          echo "MZ_BIN=/tmp/mozhi-src/interpreter/build/mozhi" >> "$GITHUB_ENV"
+
+      - name: Verification pipeline
+        run: MZ_BIN="$MZ_BIN" bash scripts/verify.sh

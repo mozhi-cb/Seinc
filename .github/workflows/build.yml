@@ -1,0 +1,113 @@
+name: Build
+
+# Native build + MZX packaging on platforms with real toolchains.
+#   - linux-x86_64:  native on ubuntu-24.04
+#   - linux-aarch64: native on ubuntu-24.04-arm
+#   - darwin-arm64:  native on macos-14
+#   - android-aarch64: NDK cross build when an NDK is available
+#     (container-verified only; runtime import happens on-target)
+# Windows PE payloads are NOT packaged: the MZX packager validates
+# ELF/Mach-O magic only (documented capability gap — docs/MZX_FORMAT.md).
+#
+# Every artifact is verified with the actual Mozhi packager/verifier
+# (`mz pkg build --format mzx` re-reads and verifies what it wrote;
+# `mz pkg verify` + `mz pkg inspect` run again here).
+
+on:
+  push:
+    branches: [main, 'feat/**']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  native:
+    name: ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-x86_64
+            os: ubuntu-24.04
+            stamp: linux-x86_64
+            artifact: Seinc-0.1.0-linux-x86_64.mzx
+          - target: linux-aarch64
+            os: ubuntu-24.04-arm
+            stamp: linux-aarch64
+            artifact: Seinc-0.1.0-linux-aarch64.mzx
+          - target: darwin-arm64
+            os: macos-14
+            stamp: darwin-arm64
+            artifact: Seinc-0.1.0-macos-arm64.mzx
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y build-essential libsqlite3-dev libssl-dev
+
+      - name: Install build dependencies (macOS)
+        if: runner.os == 'macOS'
+        run: brew install sqlite pkg-config
+
+      - name: Build Mozhi interpreter (stable v3.20.0 tag, unchanged)
+        run: |
+          git clone --depth 1 --branch v3.20.0 https://github.com/crossberry-in/mozhi.git /tmp/mozhi-src
+          make -C /tmp/mozhi-src/interpreter -j"$(sysctl -n hw.ncpu 2>/dev/null || nproc)"
+          echo "MZ_BIN=/tmp/mozhi-src/interpreter/build/mozhi" >> "$GITHUB_ENV"
+
+      - name: Build native library (adapter backend) + MZX container
+        run: MZ_BIN="$MZ_BIN" SEINC_FORCE_BACKEND=adapter bash scripts/build.sh --format mzx --rebuild
+        env:
+          MOZHI_MZX_PLATFORM: ${{ matrix.stamp }}
+
+      - name: Verify container (no execution)
+        run: |
+          "$MZ_BIN" pkg verify build/${{ matrix.artifact }}
+          "$MZ_BIN" pkg inspect build/${{ matrix.artifact }}
+
+      - name: Full verification pipeline (native targets only)
+        run: MZ_BIN="$MZ_BIN" bash scripts/verify.sh
+
+      - name: SHA-256 sidecar
+        run: |
+          cd build
+          sha256sum "${{ matrix.artifact }}" > "${{ matrix.artifact }}.sha256"
+          cat "${{ matrix.artifact }}.sha256"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: |
+            build/${{ matrix.artifact }}
+            build/${{ matrix.artifact }}.sha256
+
+  android:
+    name: android-aarch64 (NDK, container-verified)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Probe for Android NDK
+        id: ndk
+        run: |
+          CLANG="$ANDROID_HOME/ndk-bundle/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android21-clang"
+          if [ -x "$CLANG" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+            echo "SEINC_CC=$CLANG" >> "$GITHUB_ENV"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "SKIP: no Android NDK on this runner — android-aarch64 is not built or claimed"
+          fi
+
+      - name: Build native library (NDK cross compile)
+        if: steps.ndk.outputs.available == 'true'
+        run: |
+          mkdir -p build
+          "$SEINC_CC" -std=c11 -O2 -Wall -Wextra -fPIC -shared \
+            -o build/Seinc-android.so build/adapter/adapter.c -lm
+          file build/Seinc-android.so
+
+      - name: Container status
+        if: steps.ndk.outputs.available == 'true'
+        run: echo "android-aarch64 payload built; MZX packaging + import verification happen on-target (MOZHI_MZX_PLATFORM=android-aarch64)"

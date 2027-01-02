@@ -1,0 +1,15 @@
+namespace seinc.simulation
+
+/// Total kinetic energy of a two-body system:
+/// E = 1/2 * m1 * v1^2 + 1/2 * m2 * v2^2.
+/// SI inputs: masses in kilograms, velocities in metres per second.
+/// Output: joules.
+pub fn total_kinetic_energy_2(mass1_kg: f64, velocity1_m_s: f64, mass2_kg: f64, velocity2_m_s: f64) -> f64 {
+    0.5 * mass1_kg * velocity1_m_s * velocity1_m_s + 0.5 * mass2_kg * velocity2_m_s * velocity2_m_s
+}
+
+/// Total momentum of a two-body system (1-D):
+/// p = m1 * v1 + m2 * v2.
+pub fn total_momentum_2(mass1_kg: f64, velocity1_m_s: f64, mass2_kg: f64, velocity2_m_s: f64) -> f64 {
+    mass1_kg * velocity1_m_s + mass2_kg * velocity2_m_s
+}

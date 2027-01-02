@@ -1,0 +1,15 @@
+namespace seinc.physics
+
+/// Linear momentum: p = m * v.
+/// SI inputs: mass in kilograms, velocity in metres per second.
+/// Output: kilogram metres per second.
+pub fn momentum(mass_kg: f64, velocity_m_s: f64) -> f64 {
+    mass_kg * velocity_m_s
+}
+
+/// Total one-dimensional momentum of two bodies: p = m1 * v1 + m2 * v2.
+/// SI inputs: masses in kilograms, velocities in metres per second.
+/// Output: kilogram metres per second (signed).
+pub fn total_momentum_1d(mass1_kg: f64, velocity1_m_s: f64, mass2_kg: f64, velocity2_m_s: f64) -> f64 {
+    mass1_kg * velocity1_m_s + mass2_kg * velocity2_m_s
+}

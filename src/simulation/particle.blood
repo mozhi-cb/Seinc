@@ -1,0 +1,19 @@
+namespace seinc.simulation
+
+/// Acceleration of a point particle under a net force: a = F / m.
+/// SI inputs: force in newtons, mass in kilograms.
+/// Output: metres per second squared.
+/// The caller must provide a non-zero mass.
+pub fn particle_acceleration(force_n: f64, mass_kg: f64) -> f64 {
+    force_n / mass_kg
+}
+
+/// Linear momentum of a point particle: p = m * v.
+pub fn particle_momentum(mass_kg: f64, velocity_m_s: f64) -> f64 {
+    mass_kg * velocity_m_s
+}
+
+/// Kinetic energy of a point particle: E_k = 1/2 * m * v^2.
+pub fn particle_kinetic_energy(mass_kg: f64, velocity_m_s: f64) -> f64 {
+    0.5 * mass_kg * velocity_m_s * velocity_m_s
+}
